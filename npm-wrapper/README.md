@@ -1,22 +1,22 @@
-# Serveur MCP pour Grist
+# MCP-server voor Grist
 
-Ce package fournit un serveur MCP (Model Context Protocol) pour l'API Grist, permettant aux modèles d'IA comme Claude d'interagir avec vos données Grist.
+Dit pakket biedt un serveur MCP (Model Context Protocol) voor de API Grist, waardoor AI-modellen comme Claude met uw avec gegevens kunnen interageren Grist.
 
-## Prérequis
+## Vereisten
 
 - Node.js 14+
 - Python 3.8+
-- Le package Python `mcp-server-grist` installé
+- Het Python `mcp-server-grist` geïnstalleerd
 
-## Installation
+## Installatie
 
 ```bash
 npm install -g @modelcontextprotocol/server-grist
 ```
 
-## Utilisation avec Claude Desktop
+## Gebruik met Claude Desktop
 
-Dans votre fichier de configuration `mcp_servers.json` :
+In uw bestand configuratie `mcp_servers.json` :
 
 ```json
 {
@@ -24,14 +24,14 @@ Dans votre fichier de configuration `mcp_servers.json` :
     {
       "id": "grist",
       "name": "Grist MCP Server",
-      "description": "Serveur MCP pour l'API Grist",
+      "description": "MCP-server voor de API Grist",
       "command": "npx",
       "args": [
         "-y",
         "@modelcontextprotocol/server-grist"
       ],
       "env": {
-        "GRIST_API_KEY": "votre_clé_api_grist",
+        "GRIST_API_KEY": "uw_grist_api_sleutel",
         "GRIST_API_URL": "https://docs.getgrist.com/api"
       }
     }
@@ -39,14 +39,14 @@ Dans votre fichier de configuration `mcp_servers.json` :
 }
 ```
 
-## Variables d'environnement
+## Omgevingsvariabelen
 
-- `GRIST_API_KEY` (obligatoire) : Votre clé API Grist
-- `GRIST_API_URL` (optionnel) : URL de l'API Grist, par défaut "https://docs.getgrist.com/api"
+- `GRIST_API_KEY` (verplicht) : Uw API-sleutel Grist
+- `GRIST_API_URL` (optioneel) : URL van de Grist API, standaard "https://docs.getgrist.com/api"
 
-## Fonctionnalités
+## Functies
 
-Ce serveur MCP expose 50 outils pour interagir avec l'API Grist, notamment :
+Ce serveur MCP stelt bloot 50 tools om mee te werken avec de Grist API, met name :
 
 - Navigation (lister les organisations, espaces de travail, documents, tables, etc.)
 - Gestion des enregistrements (ajouter, modifier, supprimer)

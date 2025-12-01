@@ -2,7 +2,7 @@
 Configuration et gestion du serveur MCP pour Grist.
 
 Ce module configure et initialise le serveur MCP avec les outils
-appropriés pour interagir avec l'API Grist.
+appropriés om mee te werken met de API Grist.
 """
 
 import logging
@@ -59,7 +59,7 @@ def create_mcp_server(debug: bool = False, parameters: Optional[Dict[str, str]] 
     # Initialiser le logging
     init_logging(debug)
     
-    # Vérifier la présence de la clé API Grist
+    # Vérifier la présence van de clé API Grist
     load_dotenv()
     
     # Priorité aux paramètres MCP fournis par Claude Desktop
@@ -97,7 +97,7 @@ def create_mcp_server(debug: bool = False, parameters: Optional[Dict[str, str]] 
 
 def get_mcp_instructions() -> str:
     """
-    Retourne les instructions système pour les modèles utilisant le serveur MCP.
+    Retourne les instructions système voor de modèles utilisant le serveur MCP.
     
     Returns:
         Instructions système formatées.
@@ -105,12 +105,12 @@ def get_mcp_instructions() -> str:
     return """
 # Serveur MCP Grist
 
-Ce serveur MCP vous permet d'interagir avec l'API Grist pour accéder aux données 
+Ce serveur MCP vous permet d'interagir met de API Grist pour accéder aux gegevens 
 et effectuer des actions sur des documents Grist.
 
 ## Architecture hiérarchique
 
-L'API Grist s'organise de façon hiérarchique:
+De API Grist s'organise de façon hiérarchique:
 1. Organisation
 2. Workspace (espace de travail)
 3. Document
@@ -120,15 +120,15 @@ L'API Grist s'organise de façon hiérarchique:
 
 ## Flux de travail essentiels
 
-Pour explorer les données:
+Pour explorer les gegevens:
 1. `list_organizations()` → obtenir un org_id
 2. `list_workspaces(org_id)` → obtenir un workspace_id
 3. `list_documents(workspace_id)` → obtenir un doc_id
 4. `list_tables(doc_id)` → obtenir un table_id
 5. `list_columns(doc_id, table_id)` → voir la structure
-6. `list_records(doc_id, table_id)` → accéder aux données
+6. `list_records(doc_id, table_id)` → accéder aux gegevens
 
-Pour modifier des données:
+Pour modifier des gegevens:
 1. Explorer la structure (comme ci-dessus)
 2. `add_grist_records(doc_id, table_id, records)` → ajouter
 3. `update_grist_records(doc_id, table_id, records)` → modifier
@@ -153,5 +153,5 @@ Pour des requêtes avancées:
 - Les valeurs d'ID sont sensibles à la casse
 - Pour les nouveaux utilisateurs, commencez par `list_organizations()`
 - Utilisez les outils "safe" pour une validation supplémentaire
-- Les erreurs incluent souvent des suggestions utiles
+- Les fouts incluent souvent des suggestions utiles
     """

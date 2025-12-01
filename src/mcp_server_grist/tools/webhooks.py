@@ -63,7 +63,7 @@ async def list_webhooks(doc_id: str, ctx=None) -> Dict[str, Any]:
         logger.error(f"Error listing webhooks: {e}")
         return {
             "success": False,
-            "message": f"Erreur lors de la récupération des webhooks pour le document {doc_id}: {str(e)}",
+            "message": f"Erreur lors van de récupération des webhooks pour le document {doc_id}: {str(e)}",
             "webhooks": []
         }
 
@@ -86,7 +86,7 @@ async def create_webhook(
     Args:
         doc_id: L'ID du document
         url: URL du webhook (où les notifications seront envoyées)
-        table_id: ID de la table à surveiller (optionnel, tous si non spécifié)
+        table_id: ID van de table à surveiller (optionnel, tous si non spécifié)
         event_types: Types d'événements à surveiller (optionnel, tous si non spécifié)
                     Valeurs possibles: ["add", "update", "delete"]
         memo: Note descriptive pour le webhook (optionnel)
@@ -114,7 +114,7 @@ async def create_webhook(
                         "message": f"Type d'événement invalide: {event_type}. Doit être parmi: {valid_event_types}"
                     }
         
-        # Préparer les données du webhook
+        # Préparer les gegevens du webhook
         webhook_data = {
             "url": url
         }
@@ -148,7 +148,7 @@ async def create_webhook(
         logger.error(f"Error creating webhook: {e}")
         return {
             "success": False,
-            "message": f"Erreur lors de la création du webhook: {str(e)}"
+            "message": f"Erreur lors van de création du webhook: {str(e)}"
         }
 
 
@@ -178,7 +178,7 @@ async def modify_webhook(
         active: État d'activation du webhook (optionnel)
         
     Returns:
-        Dict avec statut et message de l'opération
+        Dict avec statut et message van deopération
     """
     logger.info(f"Tool called: modify_webhook with doc_id: {doc_id}, webhook_id: {webhook_id}")
     
@@ -200,7 +200,7 @@ async def modify_webhook(
                         "message": f"Type d'événement invalide: {event_type}. Doit être parmi: {valid_event_types}"
                     }
         
-        # Préparer les données de modification
+        # Préparer les gegevens de modification
         webhook_data = {}
         
         if url is not None:
@@ -235,7 +235,7 @@ async def modify_webhook(
         logger.error(f"Error modifying webhook: {e}")
         return {
             "success": False,
-            "message": f"Erreur lors de la modification du webhook: {str(e)}"
+            "message": f"Erreur lors van de modification du webhook: {str(e)}"
         }
 
 
@@ -255,7 +255,7 @@ async def delete_webhook(
         webhook_id: L'ID du webhook à supprimer
         
     Returns:
-        Dict avec statut et message de l'opération
+        Dict avec statut et message van deopération
     """
     logger.info(f"Tool called: delete_webhook with doc_id: {doc_id}, webhook_id: {webhook_id}")
     
@@ -277,7 +277,7 @@ async def delete_webhook(
         logger.error(f"Error deleting webhook: {e}")
         return {
             "success": False,
-            "message": f"Erreur lors de la suppression du webhook: {str(e)}"
+            "message": f"Erreur lors van de suppression du webhook: {str(e)}"
         }
 
 
@@ -286,7 +286,7 @@ async def clear_webhook_queue(
     ctx=None
 ) -> Dict[str, Any]:
     """
-    Vide la file d'attente des webhooks pour un document.
+    Vivan de file d'attente des webhooks pour un document.
     
     Utile en cas d'accumulation de notifications non envoyées.
     
@@ -294,7 +294,7 @@ async def clear_webhook_queue(
         doc_id: L'ID du document
         
     Returns:
-        Dict avec statut et message de l'opération
+        Dict avec statut et message van deopération
     """
     logger.info(f"Tool called: clear_webhook_queue with doc_id: {doc_id}")
     
@@ -316,5 +316,5 @@ async def clear_webhook_queue(
         logger.error(f"Error clearing webhook queue: {e}")
         return {
             "success": False,
-            "message": f"Erreur lors du vidage de la file d'attente des webhooks: {str(e)}"
+            "message": f"Erreur lors du vidage van de file d'attente des webhooks: {str(e)}"
         }

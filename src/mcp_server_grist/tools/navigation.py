@@ -48,7 +48,7 @@ async def list_organizations(ctx) -> Dict[str, Any]:
     Returns:
         Dict avec:
             - success (bool): Indique si l'opération a réussi
-            - message (str): Message de succès ou d'erreur
+            - message (str): Message de succès ou d'fout
             - organizations (List): Liste des organisations disponibles
     """
     logger.info("Tool called: list_organizations")
@@ -90,13 +90,13 @@ async def describe_organization(org_id: Union[int, str], ctx) -> Dict[str, Any]:
         2. describe_organization(org_id) → obtenir les détails
     
     Args:
-        org_id: L'ID de l'organisation à décrire
+        org_id: L'ID van deorganisation à décrire
         
     Returns:
         Dict avec:
             - success (bool): Indique si l'opération a réussi
-            - message (str): Message de succès ou d'erreur
-            - organization (Dict): Détails de l'organisation
+            - message (str): Message de succès ou d'fout
+            - organization (Dict): Détails van deorganisation
     """
     logger.info(f"Tool called: describe_organization with org_id: {org_id}")
     
@@ -141,12 +141,12 @@ async def list_workspaces(org_id: Union[int, str], ctx) -> Dict[str, Any]:
         - modify_workspace_access: Pour gérer les permissions
     
     Args:
-        org_id: L'ID de l'organisation (entier ou sous-domaine string)
+        org_id: L'ID van deorganisation (entier ou sous-domaine string)
         
     Returns:
         Dict avec:
             - success (bool): Indique si l'opération a réussi
-            - message (str): Message de succès ou d'erreur
+            - message (str): Message de succès ou d'fout
             - workspaces (List): Liste des espaces de travail
     """
     logger.info(f"Tool called: list_workspaces with org_id: {org_id}")
@@ -189,13 +189,13 @@ async def describe_workspace(workspace_id: int, ctx) -> Dict[str, Any]:
         3. describe_workspace(workspace_id) → obtenir les détails
     
     Args:
-        workspace_id: L'ID de l'espace de travail à décrire
+        workspace_id: L'ID van deespace de travail à décrire
         
     Returns:
         Dict avec:
             - success (bool): Indique si l'opération a réussi
-            - message (str): Message de succès ou d'erreur
-            - workspace (Dict): Détails de l'espace de travail
+            - message (str): Message de succès ou d'fout
+            - workspace (Dict): Détails van deespace de travail
     """
     logger.info(f"Tool called: describe_workspace with workspace_id: {workspace_id}")
     
@@ -240,12 +240,12 @@ async def list_documents(workspace_id: int, ctx) -> Dict[str, Any]:
         - modify_document_access: Pour gérer les permissions
     
     Args:
-        workspace_id: L'ID de l'espace de travail
+        workspace_id: L'ID van deespace de travail
         
     Returns:
         Dict avec:
             - success (bool): Indique si l'opération a réussi
-            - message (str): Message de succès ou d'erreur
+            - message (str): Message de succès ou d'fout
             - documents (List): Liste des documents
     """
     logger.info(f"Tool called: list_documents with workspace_id: {workspace_id}")
@@ -292,7 +292,7 @@ async def describe_document(doc_id: str, ctx) -> Dict[str, Any]:
     Returns:
         Dict avec:
             - success (bool): Indique si l'opération a réussi
-            - message (str): Message de succès ou d'erreur
+            - message (str): Message de succès ou d'fout
             - document (Dict): Détails du document
     """
     logger.info(f"Tool called: describe_document with doc_id: {doc_id}")
@@ -334,7 +334,7 @@ async def list_tables(doc_id: str, ctx) -> Dict[str, Any]:
     
     Voir aussi:
         - create_table: Pour créer une nouvelle table
-        - filter_sql_query: Pour requêter les données d'une table
+        - filter_sql_query: Pour requêter les gegevens d'une table
     
     Args:
         doc_id: L'ID du document
@@ -342,7 +342,7 @@ async def list_tables(doc_id: str, ctx) -> Dict[str, Any]:
     Returns:
         Dict avec:
             - success (bool): Indique si l'opération a réussi
-            - message (str): Message de succès ou d'erreur
+            - message (str): Message de succès ou d'fout
             - tables (List): Liste des tables
     """
     logger.info(f"Tool called: list_tables with doc_id: {doc_id}")
@@ -382,7 +382,7 @@ async def list_columns(doc_id: str, table_id: str, ctx) -> Dict[str, Any]:
     Flux de travail typique:
         1. list_tables(doc_id) → obtenir table_id
         2. list_columns(doc_id, table_id) → explorer la structure
-        3. list_records(doc_id, table_id) → obtenir les données
+        3. list_records(doc_id, table_id) → obtenir les gegevens
     
     Voir aussi:
         - create_column: Pour ajouter une nouvelle colonne
@@ -390,12 +390,12 @@ async def list_columns(doc_id: str, table_id: str, ctx) -> Dict[str, Any]:
     
     Args:
         doc_id: L'ID du document
-        table_id: L'ID de la table
+        table_id: L'ID van de table
         
     Returns:
         Dict avec:
             - success (bool): Indique si l'opération a réussi
-            - message (str): Message de succès ou d'erreur
+            - message (str): Message de succès ou d'fout
             - columns (List): Liste des colonnes
     """
     logger.info(f"Tool called: list_columns with doc_id: {doc_id}, table_id: {table_id}")
@@ -441,7 +441,7 @@ async def list_records(
     Flux de travail typique:
         1. list_tables(doc_id) → obtenir table_id
         2. list_columns(doc_id, table_id) → comprendre la structure
-        3. list_records(doc_id, table_id, sort="nom", limit=10) → obtenir les données
+        3. list_records(doc_id, table_id, sort="nom", limit=10) → obtenir les gegevens
     
     Voir aussi:
         - filter_sql_query: Alternative avec filtrage avancé
@@ -449,16 +449,16 @@ async def list_records(
     
     Args:
         doc_id: L'ID du document Grist
-        table_id: L'ID de la table
+        table_id: L'ID van de table
         sort: Colonne de tri (optionnel, format: "colonne" ou "colonne:asc/desc")
-        limit: Nombre maximum d'enregistrements à retourner (optionnel)
+        limit: Nombre maximum d'enregistrements à geeft terugner (optionnel)
         
     Returns:
         Dict avec:
             - success (bool): Indique si l'opération a réussi
-            - message (str): Message de succès ou d'erreur
+            - message (str): Message de succès ou d'fout
             - records (List): Liste des enregistrements
-            - record_count (int): Nombre total d'enregistrements retournés
+            - record_count (int): Nombre total d'enregistrements geeft terugnés
     """
     logger.info(f"Tool called: list_records with doc_id: {doc_id}, table_id: {table_id}")
     
@@ -509,13 +509,13 @@ async def get_table_schema(doc_id: str, table_id: str, ctx) -> Dict[str, Any]:
     
     Args:
         doc_id: L'ID du document
-        table_id: L'ID de la table
+        table_id: L'ID van de table
         
     Returns:
         Dict avec:
             - success (bool): Indique si l'opération a réussi
-            - message (str): Message de succès ou d'erreur
-            - schema (Dict): Schéma détaillé de la table au format frictionless
+            - message (str): Message de succès ou d'fout
+            - schema (Dict): Schéma détaillé van de table au format frictionless
     """
     logger.info(f"Tool called: get_table_schema with doc_id: {doc_id}, table_id: {table_id}")
     

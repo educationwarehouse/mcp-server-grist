@@ -2,7 +2,7 @@
 Point d'entrée principal du serveur MCP Grist.
 
 Ce module contient la fonction main() qui analyse les arguments
-de la ligne de commande et lance le serveur MCP avec le transport approprié.
+van de ligne de commande et lance le serveur MCP avec le transport approprié.
 """
 
 import argparse
@@ -20,12 +20,12 @@ logger = logging.getLogger("grist_mcp_server")
 
 def parse_args():
     """
-    Analyse les arguments de la ligne de commande.
+    Analyse les arguments van de ligne de commande.
     
     Returns:
         Les arguments analysés.
     """
-    parser = argparse.ArgumentParser(description='Serveur MCP pour l\'API Grist')
+    parser = argparse.ArgumentParser(beschrijving='Serveur MCP pour l\'API Grist')
     
     # Options de transport
     parser.add_argument(
@@ -35,17 +35,17 @@ def parse_args():
         help='Type de transport à utiliser (default: stdio)'
     )
     
-    # Options pour les transports HTTP
+    # Options voor de transports HTTP
     parser.add_argument(
         '--host',
         default='127.0.0.1',
-        help='Hôte pour les transports HTTP (default: 127.0.0.1)'
+        help='Hôte voor de transports HTTP (default: 127.0.0.1)'
     )
     parser.add_argument(
         '--port',
         type=int,
         default=8000,
-        help='Port pour les transports HTTP (default: 8000)'
+        help='Port voor de transports HTTP (default: 8000)'
     )
     
     # Options spécifiques aux différents transports HTTP
@@ -79,12 +79,12 @@ def main() -> int:
     les transports stdio, streamable-http et sse (déprécié).
     
     Returns:
-        Code de sortie : 0 en cas de succès, autre valeur en cas d'erreur.
+        Code de sortie : 0 en cas de succès, autre valeur en cas d'fout.
     """
     args = parse_args()
     
     try:
-        # Récupérer les paramètres MCP depuis l'environnement
+        # Récupérer les paramètres MCP van l'environnement
         parameters = {}
         if os.environ.get("MCP_PARAMETERS"):
             import json

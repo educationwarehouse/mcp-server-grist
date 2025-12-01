@@ -84,24 +84,24 @@ async def test_request_success():
 
 @pytest.mark.asyncio
 async def test_request_error_handling():
-    """Teste que la méthode _request gère correctement les erreurs."""
+    """Teste que la méthode _request gère correctement les fouts."""
     client = GristClient(api_key="test_key", api_url="https://test.com/api")
     
-    # Mock du client HTTP qui lève une exception
+    # Mock du client HTTP qui lève une uitzondering
     mock_client = AsyncMock()
     mock_client.request.side_effect = Exception("Test error")
     
-    # Patch AsyncClient pour retourner notre mock
+    # Patch AsyncClient pour geeft terugner notre mock
     with patch("httpx.AsyncClient", return_value=AsyncMock(
         __aenter__=AsyncMock(return_value=mock_client),
         __aexit__=AsyncMock()
     )):
-        # Le client doit gérer l'exception
+        # Le client doit gérer l'uitzondering
         try:
             await client._request("GET", "/test")
-            assert False, "L'exception n'a pas été levée"
+            assert False, "L'uitzondering n'a pas été levée"
         except ValueError as e:
-            # Vérifie que l'erreur est bien convertie en ValueError
+            # Vérifie que l'fout est bien convertie en ValueError
             assert "Test error" in str(e)
 
 
@@ -110,7 +110,7 @@ async def test_list_orgs():
     """Teste la méthode list_orgs."""
     client = GristClient(api_key="test_key", api_url="https://test.com/api")
     
-    # Mock de la réponse
+    # Mock van de réponse
     mock_orgs_data = [
         {"id": "org1", "name": "Org 1"},
         {"id": "org2", "name": "Org 2"}
@@ -132,7 +132,7 @@ async def test_list_workspaces():
     """Teste la méthode list_workspaces."""
     client = GristClient(api_key="test_key", api_url="https://test.com/api")
     
-    # Mock de la réponse
+    # Mock van de réponse
     mock_workspaces_data = [
         {"id": 1, "name": "Workspace 1"},
         {"id": 2, "name": "Workspace 2"}
@@ -160,7 +160,7 @@ async def test_add_records():
         {"name": "Test 2", "value": 200}
     ]
     
-    # Mock de la réponse
+    # Mock van de réponse
     mock_response = {
         "records": [
             {"id": 1, "fields": {"name": "Test 1", "value": 100}},

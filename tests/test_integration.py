@@ -51,7 +51,7 @@ class TestIntegration(unittest.TestCase):
         cls.ctx = Context()
         cls.ctx.set_value("grist_client", cls.client)
         
-        # Variables pour stocker les IDs pour les tests
+        # Variables pour stocker les IDs voor de tests
         cls.test_data = {}
     
     async def test_01_list_organizations(self):
@@ -63,10 +63,10 @@ class TestIntegration(unittest.TestCase):
         self.assertEqual(result["success"], True)
         self.assertIsInstance(result["organizations"], list)
         
-        # Si des organisations existent, stocker le premier ID pour les tests suivants
+        # Si des organisations existent, stocker le premier ID voor de tests suivants
         if result["organizations"]:
             self.__class__.test_data["org_id"] = result["organizations"][0]["id"]
-            print(f"Organisation ID pour les tests: {self.__class__.test_data['org_id']}")
+            print(f"Organisation ID voor de tests: {self.__class__.test_data['org_id']}")
     
     async def test_02_list_workspaces(self):
         """Teste l'outil list_workspaces avec une API réelle."""
@@ -81,10 +81,10 @@ class TestIntegration(unittest.TestCase):
         self.assertEqual(result["success"], True)
         self.assertIsInstance(result["workspaces"], list)
         
-        # Si des workspaces existent, stocker le premier ID pour les tests suivants
+        # Si des workspaces existent, stocker le premier ID voor de tests suivants
         if result["workspaces"]:
             self.__class__.test_data["workspace_id"] = result["workspaces"][0]["id"]
-            print(f"Workspace ID pour les tests: {self.__class__.test_data['workspace_id']}")
+            print(f"Workspace ID voor de tests: {self.__class__.test_data['workspace_id']}")
     
     async def test_03_list_documents(self):
         """Teste l'outil list_documents avec une API réelle."""
@@ -99,10 +99,10 @@ class TestIntegration(unittest.TestCase):
         self.assertEqual(result["success"], True)
         self.assertIsInstance(result["documents"], list)
         
-        # Si des documents existent, stocker le premier ID pour les tests suivants
+        # Si des documents existent, stocker le premier ID voor de tests suivants
         if result["documents"]:
             self.__class__.test_data["doc_id"] = result["documents"][0]["id"]
-            print(f"Document ID pour les tests: {self.__class__.test_data['doc_id']}")
+            print(f"Document ID voor de tests: {self.__class__.test_data['doc_id']}")
     
     async def test_04_list_tables(self):
         """Teste l'outil list_tables avec une API réelle."""
@@ -117,10 +117,10 @@ class TestIntegration(unittest.TestCase):
         self.assertEqual(result["success"], True)
         self.assertIsInstance(result["tables"], list)
         
-        # Si des tables existent, stocker le premier ID pour les tests suivants
+        # Si des tables existent, stocker le premier ID voor de tests suivants
         if result["tables"]:
             self.__class__.test_data["table_id"] = result["tables"][0]["id"]
-            print(f"Table ID pour les tests: {self.__class__.test_data['table_id']}")
+            print(f"Table ID voor de tests: {self.__class__.test_data['table_id']}")
     
     async def test_05_list_columns(self):
         """Teste l'outil list_columns avec une API réelle."""
@@ -139,12 +139,12 @@ class TestIntegration(unittest.TestCase):
         self.assertEqual(result["success"], True)
         self.assertIsInstance(result["columns"], list)
         
-        # Stocker les colonnes pour les tests suivants
+        # Stocker les colonnes voor de tests suivants
         if result["columns"]:
             self.__class__.test_data["columns"] = result["columns"]
             print(f"Colonnes trouvées: {len(self.__class__.test_data['columns'])}")
 
-    # Note: Les tests suivants pour add/update/delete sont commentés car ils modifieraient les données
+    # Note: Les tests suivants pour add/update/delete sont commentés car ils modifieraient les gegevens
     # Ils devraient être exécutés uniquement dans un environnement de test dédié
     
     """
@@ -183,7 +183,7 @@ class TestIntegration(unittest.TestCase):
         self.assertEqual(result["success"], True)
         self.assertIsInstance(result["record_ids"], list)
         
-        # Stocker l'ID de l'enregistrement pour les tests suivants
+        # Stocker l'ID van deenregistrement voor de tests suivants
         if result["record_ids"]:
             self.__class__.test_data["record_id"] = result["record_ids"][0]
             print(f"Record ID créé: {self.__class__.test_data['record_id']}")
@@ -203,7 +203,7 @@ if __name__ == '__main__':
         'test_03_list_documents',
         'test_04_list_tables',
         'test_05_list_columns',
-        # 'test_06_add_records',  # Commenté pour éviter de modifier les données
+        # 'test_06_add_records',  # Commenté pour éviter de modifier les gegevens
     ]
     
     for test in tests:

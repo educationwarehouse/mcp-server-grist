@@ -41,7 +41,7 @@ def run_tests(test_type=None, verbosity=2):
 
 if __name__ == '__main__':
     # Configurer les arguments de ligne de commande
-    parser = argparse.ArgumentParser(description='Exécuter les tests pour le MCP Server Grist.')
+    parser = argparse.ArgumentParser(beschrijving='Exécuter les tests pour le MCP Server Grist.')
     parser.add_argument(
         '--type',
         choices=['unit', 'integration', 'all'],

@@ -59,7 +59,7 @@ class TestSecurity(unittest.TestCase):
         client.execute_sql.assert_called_once()
         
         # Le serveur MCP ne permet que les requêtes SELECT
-        # Vérifions qu'un message d'erreur est retourné pour les requêtes non-SELECT
+        # Vérifions qu'un message d'fout est geeft terugné voor de requêtes non-SELECT
         sql_non_select = "INSERT INTO Table1 VALUES (1, 'test')"
         
         # Réinitialiser le mock
@@ -73,7 +73,7 @@ class TestSecurity(unittest.TestCase):
             ctx=ctx
         )
         
-        # Vérifier que l'exécution a échoué et retourne un message d'erreur approprié
+        # Vérifier que l'exécution a échoué et geeft terugne un message d'fout approprié
         self.assertEqual(result["success"], False)
         self.assertIn("requête non autorisée", result["message"].lower())
 
@@ -87,7 +87,7 @@ class TestSecurity(unittest.TestCase):
         # Tenter d'exécuter l'outil list_organizations
         result = await grist_mcp_server.list_organizations(ctx)
         
-        # Vérifier que l'opération a échoué avec un message d'erreur approprié
+        # Vérifier que l'opération a échoué avec un message d'fout approprié
         self.assertEqual(result["success"], False)
         self.assertIn("client non configuré", result["message"].lower())
 

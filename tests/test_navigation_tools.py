@@ -1,5 +1,5 @@
 """
-Tests pour les outils de navigation MCP.
+Tests voor de outils de navigation MCP.
 
 Ce module teste les outils MCP pour la navigation dans la structure Grist.
 """
@@ -28,7 +28,7 @@ async def test_list_organizations(mock_grist_client, mock_ctx):
     ]
     mock_grist_client.list_orgs.return_value = mock_orgs
     
-    # Patch la fonction get_client pour retourner notre mock
+    # Patch la fonction get_client pour geeft terugner notre mock
     with patch("mcp_server_grist.tools.navigation.get_client", return_value=mock_grist_client):
         result = await list_organizations(mock_ctx)
     
@@ -50,7 +50,7 @@ async def test_list_workspaces(mock_grist_client, mock_ctx):
     ]
     mock_grist_client.list_workspaces.return_value = mock_workspaces
     
-    # Patch la fonction get_client pour retourner notre mock
+    # Patch la fonction get_client pour geeft terugner notre mock
     with patch("mcp_server_grist.tools.navigation.get_client", return_value=mock_grist_client):
         result = await list_workspaces("org1", mock_ctx)
     
@@ -75,7 +75,7 @@ async def test_list_documents(mock_grist_client, mock_ctx):
     ]
     mock_grist_client.list_documents.return_value = mock_documents
     
-    # Patch la fonction get_client pour retourner notre mock
+    # Patch la fonction get_client pour geeft terugner notre mock
     with patch("mcp_server_grist.tools.navigation.get_client", return_value=mock_grist_client):
         result = await list_documents(1, mock_ctx)
     
@@ -100,7 +100,7 @@ async def test_list_tables(mock_grist_client, mock_ctx):
     ]
     mock_grist_client.list_tables.return_value = mock_tables
     
-    # Patch la fonction get_client pour retourner notre mock
+    # Patch la fonction get_client pour geeft terugner notre mock
     with patch("mcp_server_grist.tools.navigation.get_client", return_value=mock_grist_client):
         result = await list_tables("doc1", mock_ctx)
     
@@ -125,7 +125,7 @@ async def test_list_columns(mock_grist_client, mock_ctx):
     ]
     mock_grist_client.list_columns.return_value = mock_columns
     
-    # Patch la fonction get_client pour retourner notre mock
+    # Patch la fonction get_client pour geeft terugner notre mock
     with patch("mcp_server_grist.tools.navigation.get_client", return_value=mock_grist_client):
         result = await list_columns("doc1", "table1", mock_ctx)
     
@@ -152,7 +152,7 @@ async def test_list_records(mock_grist_client, mock_ctx):
     ]
     mock_grist_client.list_records.return_value = mock_records
     
-    # Patch la fonction get_client pour retourner notre mock
+    # Patch la fonction get_client pour geeft terugner notre mock
     with patch("mcp_server_grist.tools.navigation.get_client", return_value=mock_grist_client):
         result = await list_records("doc1", "table1", sort="name", limit=10, ctx=mock_ctx)
     

@@ -42,7 +42,7 @@ async def download_document_sqlite(
     Args:
         doc_id: L'ID du document
         nohistory: Si True, exclut l'historique des modifications
-        template: Si True, télécharge comme modèle (sans données utilisateur)
+        template: Si True, télécharge comme modèle (sans gegevens utilisateur)
         
     Returns:
         Dict avec statut, message et contenu encodé en base64
@@ -148,7 +148,7 @@ async def download_table_csv(
     
     Args:
         doc_id: L'ID du document
-        table_id: L'ID de la table
+        table_id: L'ID van de table
         header: Format des en-têtes (label, id, ou none)
         
     Returns:
@@ -184,5 +184,5 @@ async def download_table_csv(
         logger.error(f"Error downloading table as CSV: {e}")
         return {
             "success": False,
-            "message": f"Erreur lors du téléchargement de la table au format CSV: {str(e)}"
+            "message": f"Erreur lors du téléchargement van de table au format CSV: {str(e)}"
         }

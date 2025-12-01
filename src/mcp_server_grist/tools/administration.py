@@ -62,11 +62,11 @@ async def modify_organization(
         - list_organizations: Pour obtenir un org_id valide
     
     Args:
-        org_id: L'ID de l'organisation à modifier
+        org_id: L'ID van deorganisation à modifier
         name: Nouveau nom pour l'organisation (optionnel)
         
     Returns:
-        Dict avec statut et message de l'opération
+        Dict avec statut et message van deopération
     """
     logger.info(f"Tool called: modify_organization with org_id: {org_id}")
     
@@ -98,7 +98,7 @@ async def modify_organization(
         logger.error(f"Error modifying organization: {e}")
         return {
             "success": False,
-            "message": f"Erreur lors de la modification de l'organisation: {str(e)}"
+            "message": f"Erreur lors van de modification van deorganisation: {str(e)}"
         }
 
 
@@ -111,13 +111,13 @@ async def delete_organization(
     
     Attention:
         Cette action est irréversible et supprimera tous les espaces de travail,
-        documents et données associés à cette organisation.
+        documents et gegevens associés à cette organisation.
     
     Args:
-        org_id: L'ID de l'organisation à supprimer
+        org_id: L'ID van deorganisation à supprimer
         
     Returns:
-        Dict avec statut et message de l'opération
+        Dict avec statut et message van deopération
     """
     logger.info(f"Tool called: delete_organization with org_id: {org_id}")
     
@@ -139,7 +139,7 @@ async def delete_organization(
         logger.error(f"Error deleting organization: {e}")
         return {
             "success": False,
-            "message": f"Erreur lors de la suppression de l'organisation: {str(e)}"
+            "message": f"Erreur lors van de suppression van deorganisation: {str(e)}"
         }
 
 
@@ -162,11 +162,11 @@ async def create_workspace(
         3. list_workspaces(org_id) → vérifier la création
     
     Args:
-        org_id: L'ID de l'organisation
+        org_id: L'ID van deorganisation
         name: Nom du nouvel espace de travail
         
     Returns:
-        Dict avec statut, message et ID de l'espace de travail créé
+        Dict avec statut, message et ID van deespace de travail créé
     """
     logger.info(f"Tool called: create_workspace with org_id: {org_id}, name: {name}")
     
@@ -190,7 +190,7 @@ async def create_workspace(
         logger.error(f"Error creating workspace: {e}")
         return {
             "success": False,
-            "message": f"Erreur lors de la création de l'espace de travail: {str(e)}"
+            "message": f"Erreur lors van de création van deespace de travail: {str(e)}"
         }
 
 
@@ -206,11 +206,11 @@ async def modify_workspace(
         - list_workspaces: Pour obtenir un workspace_id valide
     
     Args:
-        workspace_id: L'ID de l'espace de travail à modifier
+        workspace_id: L'ID van deespace de travail à modifier
         name: Nouveau nom pour l'espace de travail (optionnel)
         
     Returns:
-        Dict avec statut et message de l'opération
+        Dict avec statut et message van deopération
     """
     logger.info(f"Tool called: modify_workspace with workspace_id: {workspace_id}")
     
@@ -242,7 +242,7 @@ async def modify_workspace(
         logger.error(f"Error modifying workspace: {e}")
         return {
             "success": False,
-            "message": f"Erreur lors de la modification de l'espace de travail: {str(e)}"
+            "message": f"Erreur lors van de modification van deespace de travail: {str(e)}"
         }
 
 
@@ -255,13 +255,13 @@ async def delete_workspace(
     
     Attention:
         Cette action est irréversible et supprimera tous les documents
-        et données associés à cet espace de travail.
+        et gegevens associés à cet espace de travail.
     
     Args:
-        workspace_id: L'ID de l'espace de travail à supprimer
+        workspace_id: L'ID van deespace de travail à supprimer
         
     Returns:
-        Dict avec statut et message de l'opération
+        Dict avec statut et message van deopération
     """
     logger.info(f"Tool called: delete_workspace with workspace_id: {workspace_id}")
     
@@ -283,7 +283,7 @@ async def delete_workspace(
         logger.error(f"Error deleting workspace: {e}")
         return {
             "success": False,
-            "message": f"Erreur lors de la suppression de l'espace de travail: {str(e)}"
+            "message": f"Erreur lors van de suppression van deespace de travail: {str(e)}"
         }
 
 
@@ -306,7 +306,7 @@ async def create_document(
         3. list_documents(workspace_id) → vérifier la création
     
     Args:
-        workspace_id: L'ID de l'espace de travail
+        workspace_id: L'ID van deespace de travail
         name: Nom du nouveau document
         
     Returns:
@@ -334,7 +334,7 @@ async def create_document(
         logger.error(f"Error creating document: {e}")
         return {
             "success": False,
-            "message": f"Erreur lors de la création du document: {str(e)}"
+            "message": f"Erreur lors van de création du document: {str(e)}"
         }
 
 
@@ -356,7 +356,7 @@ async def modify_document(
         is_pinned: État d'épinglage du document (optionnel)
         
     Returns:
-        Dict avec statut et message de l'opération
+        Dict avec statut et message van deopération
     """
     logger.info(f"Tool called: modify_document with doc_id: {doc_id}")
     
@@ -390,7 +390,7 @@ async def modify_document(
         logger.error(f"Error modifying document: {e}")
         return {
             "success": False,
-            "message": f"Erreur lors de la modification du document: {str(e)}"
+            "message": f"Erreur lors van de modification du document: {str(e)}"
         }
 
 
@@ -402,14 +402,14 @@ async def delete_document(
     Supprime un document.
     
     Attention:
-        Cette action est irréversible et supprimera toutes les données
+        Cette action est irréversible et supprimera toutes les gegevens
         associées à ce document.
     
     Args:
         doc_id: L'ID du document à supprimer
         
     Returns:
-        Dict avec statut et message de l'opération
+        Dict avec statut et message van deopération
     """
     logger.info(f"Tool called: delete_document with doc_id: {doc_id}")
     
@@ -431,7 +431,7 @@ async def delete_document(
         logger.error(f"Error deleting document: {e}")
         return {
             "success": False,
-            "message": f"Erreur lors de la suppression du document: {str(e)}"
+            "message": f"Erreur lors van de suppression du document: {str(e)}"
         }
 
 
@@ -449,10 +449,10 @@ async def move_document(
     
     Args:
         doc_id: L'ID du document à déplacer
-        target_workspace_id: L'ID de l'espace de travail de destination
+        target_workspace_id: L'ID van deespace de travail de destination
         
     Returns:
-        Dict avec statut et message de l'opération
+        Dict avec statut et message van deopération
     """
     logger.info(f"Tool called: move_document with doc_id: {doc_id}, target_workspace_id: {target_workspace_id}")
     
@@ -491,7 +491,7 @@ async def force_reload_document(
         doc_id: L'ID du document à recharger
         
     Returns:
-        Dict avec statut et message de l'opération
+        Dict avec statut et message van deopération
     """
     logger.info(f"Tool called: force_reload_document with doc_id: {doc_id}")
     
@@ -532,7 +532,7 @@ async def delete_document_history(
         keep: Nombre d'actions récentes à conserver (défaut: 1000)
         
     Returns:
-        Dict avec statut et message de l'opération
+        Dict avec statut et message van deopération
     """
     logger.info(f"Tool called: delete_document_history with doc_id: {doc_id}, keep: {keep}")
     
@@ -554,7 +554,7 @@ async def delete_document_history(
         logger.error(f"Error deleting document history: {e}")
         return {
             "success": False,
-            "message": f"Erreur lors de la suppression de l'historique du document: {str(e)}"
+            "message": f"Erreur lors van de suppression van dehistorique du document: {str(e)}"
         }
 
 
@@ -579,12 +579,12 @@ async def create_table(
     
     Args:
         doc_id: L'ID du document
-        table_id: ID de la nouvelle table (doit être unique dans le document)
+        table_id: ID van de nouvelle table (doit être unique dans le document)
         columns: Liste des définitions de colonnes (optionnel)
                 Exemple: [{"id": "name", "type": "Text", "label": "Nom"}]
         
     Returns:
-        Dict avec statut, message et détails de la table créée
+        Dict avec statut, message et détails van de table créée
     """
     logger.info(f"Tool called: create_table with doc_id: {doc_id}, table_id: {table_id}")
     
@@ -616,7 +616,7 @@ async def create_table(
         logger.error(f"Error creating table: {e}")
         return {
             "success": False,
-            "message": f"Erreur lors de la création de la table: {str(e)}"
+            "message": f"Erreur lors van de création van de table: {str(e)}"
         }
 
 
@@ -634,11 +634,11 @@ async def modify_table(
     
     Args:
         doc_id: L'ID du document
-        table_id: L'ID actuel de la table
+        table_id: L'ID actuel van de table
         new_table_id: Nouvel ID pour la table (optionnel)
         
     Returns:
-        Dict avec statut et message de l'opération
+        Dict avec statut et message van deopération
     """
     logger.info(f"Tool called: modify_table with doc_id: {doc_id}, table_id: {table_id}")
     
@@ -675,7 +675,7 @@ async def modify_table(
         logger.error(f"Error modifying table: {e}")
         return {
             "success": False,
-            "message": f"Erreur lors de la modification de la table: {str(e)}"
+            "message": f"Erreur lors van de modification van de table: {str(e)}"
         }
 
 
@@ -704,15 +704,15 @@ async def create_column(
     
     Args:
         doc_id: L'ID du document
-        table_id: L'ID de la table
-        column_id: ID de la nouvelle colonne (doit être unique dans la table)
-        column_type: Type de données (Text, Numeric, Bool, Date, etc.)
-        label: Libellé d'affichage de la colonne (optionnel)
-        formula: Formule pour les colonnes calculées (optionnel)
+        table_id: L'ID van de table
+        column_id: ID van de nouvelle colonne (doit être unique dans la table)
+        column_type: Type de gegevens (Text, Numeric, Bool, Date, etc.)
+        label: Libellé d'affichage van de colonne (optionnel)
+        formula: Formule voor de colonnes calculées (optionnel)
         widget_options: Options d'affichage (optionnel)
         
     Returns:
-        Dict avec statut, message et détails de la colonne créée
+        Dict avec statut, message et détails van de colonne créée
     """
     logger.info(f"Tool called: create_column with doc_id: {doc_id}, table_id: {table_id}, column_id: {column_id}")
     
@@ -755,7 +755,7 @@ async def create_column(
         logger.error(f"Error creating column: {e}")
         return {
             "success": False,
-            "message": f"Erreur lors de la création de la colonne: {str(e)}"
+            "message": f"Erreur lors van de création van de colonne: {str(e)}"
         }
 
 
@@ -778,16 +778,16 @@ async def modify_column(
     
     Args:
         doc_id: L'ID du document
-        table_id: L'ID de la table
-        column_id: L'ID actuel de la colonne
+        table_id: L'ID van de table
+        column_id: L'ID actuel van de colonne
         new_column_id: Nouvel ID pour la colonne (optionnel)
-        column_type: Nouveau type de données (optionnel)
+        column_type: Nouveau type de gegevens (optionnel)
         label: Nouveau libellé d'affichage (optionnel)
         formula: Nouvelle formule (optionnel)
         widget_options: Nouvelles options d'affichage (optionnel)
         
     Returns:
-        Dict avec statut et message de l'opération
+        Dict avec statut et message van deopération
     """
     logger.info(f"Tool called: modify_column with doc_id: {doc_id}, table_id: {table_id}, column_id: {column_id}")
     
@@ -835,7 +835,7 @@ async def modify_column(
         logger.error(f"Error modifying column: {e}")
         return {
             "success": False,
-            "message": f"Erreur lors de la modification de la colonne: {str(e)}"
+            "message": f"Erreur lors van de modification van de colonne: {str(e)}"
         }
 
 
@@ -849,16 +849,16 @@ async def delete_column(
     Supprime une colonne d'une table.
     
     Attention:
-        Cette action est irréversible et supprimera toutes les données
+        Cette action est irréversible et supprimera toutes les gegevens
         associées à cette colonne.
     
     Args:
         doc_id: L'ID du document
-        table_id: L'ID de la table
-        column_id: L'ID de la colonne à supprimer
+        table_id: L'ID van de table
+        column_id: L'ID van de colonne à supprimer
         
     Returns:
-        Dict avec statut et message de l'opération
+        Dict avec statut et message van deopération
     """
     logger.info(f"Tool called: delete_column with doc_id: {doc_id}, table_id: {table_id}, column_id: {column_id}")
     
@@ -880,5 +880,5 @@ async def delete_column(
         logger.error(f"Error deleting column: {e}")
         return {
             "success": False,
-            "message": f"Erreur lors de la suppression de la colonne: {str(e)}"
+            "message": f"Erreur lors van de suppression van de colonne: {str(e)}"
         }

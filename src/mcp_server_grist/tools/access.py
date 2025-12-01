@@ -47,7 +47,7 @@ async def list_organization_access(
         - list_organizations: Pour obtenir un org_id valide
     
     Args:
-        org_id: L'ID de l'organisation
+        org_id: L'ID van deorganisation
         
     Returns:
         Dict avec statut, message et détails des accès
@@ -73,7 +73,7 @@ async def list_organization_access(
         logger.error(f"Error listing organization access: {e}")
         return {
             "success": False,
-            "message": f"Erreur lors de la récupération des accès à l'organisation: {str(e)}"
+            "message": f"Erreur lors van de récupération des accès à l'organisation: {str(e)}"
         }
 
 
@@ -91,12 +91,12 @@ async def modify_organization_access(
         - list_organization_access: Pour voir les accès actuels
     
     Args:
-        org_id: L'ID de l'organisation
-        user_email: Email de l'utilisateur
+        org_id: L'ID van deorganisation
+        user_email: Email van deutilisateur
         access_level: Niveau d'accès (owners, editors, viewers, members, ou null pour supprimer)
         
     Returns:
-        Dict avec statut et message de l'opération
+        Dict avec statut et message van deopération
     """
     logger.info(f"Tool called: modify_organization_access with org_id: {org_id}, user_email: {user_email}")
     
@@ -131,7 +131,7 @@ async def modify_organization_access(
         logger.error(f"Error modifying organization access: {e}")
         return {
             "success": False,
-            "message": f"Erreur lors de la modification des accès à l'organisation: {str(e)}"
+            "message": f"Erreur lors van de modification des accès à l'organisation: {str(e)}"
         }
 
 
@@ -148,7 +148,7 @@ async def list_workspace_access(
         - list_workspaces: Pour obtenir un workspace_id valide
     
     Args:
-        workspace_id: L'ID de l'espace de travail
+        workspace_id: L'ID van deespace de travail
         
     Returns:
         Dict avec statut, message et détails des accès
@@ -174,7 +174,7 @@ async def list_workspace_access(
         logger.error(f"Error listing workspace access: {e}")
         return {
             "success": False,
-            "message": f"Erreur lors de la récupération des accès à l'espace de travail: {str(e)}"
+            "message": f"Erreur lors van de récupération des accès à l'espace de travail: {str(e)}"
         }
 
 
@@ -192,12 +192,12 @@ async def modify_workspace_access(
         - list_workspace_access: Pour voir les accès actuels
     
     Args:
-        workspace_id: L'ID de l'espace de travail
-        user_email: Email de l'utilisateur
+        workspace_id: L'ID van deespace de travail
+        user_email: Email van deutilisateur
         access_level: Niveau d'accès (owners, editors, viewers, ou null pour supprimer)
         
     Returns:
-        Dict avec statut et message de l'opération
+        Dict avec statut et message van deopération
     """
     logger.info(f"Tool called: modify_workspace_access with workspace_id: {workspace_id}, user_email: {user_email}")
     
@@ -232,7 +232,7 @@ async def modify_workspace_access(
         logger.error(f"Error modifying workspace access: {e}")
         return {
             "success": False,
-            "message": f"Erreur lors de la modification des accès à l'espace de travail: {str(e)}"
+            "message": f"Erreur lors van de modification des accès à l'espace de travail: {str(e)}"
         }
 
 
@@ -275,7 +275,7 @@ async def list_document_access(
         logger.error(f"Error listing document access: {e}")
         return {
             "success": False,
-            "message": f"Erreur lors de la récupération des accès au document: {str(e)}"
+            "message": f"Erreur lors van de récupération des accès au document: {str(e)}"
         }
 
 
@@ -294,11 +294,11 @@ async def modify_document_access(
     
     Args:
         doc_id: L'ID du document
-        user_email: Email de l'utilisateur
+        user_email: Email van deutilisateur
         access_level: Niveau d'accès (owners, editors, viewers, ou null pour supprimer)
         
     Returns:
-        Dict avec statut et message de l'opération
+        Dict avec statut et message van deopération
     """
     logger.info(f"Tool called: modify_document_access with doc_id: {doc_id}, user_email: {user_email}")
     
@@ -333,5 +333,5 @@ async def modify_document_access(
         logger.error(f"Error modifying document access: {e}")
         return {
             "success": False,
-            "message": f"Erreur lors de la modification des accès au document: {str(e)}"
+            "message": f"Erreur lors van de modification des accès au document: {str(e)}"
         }

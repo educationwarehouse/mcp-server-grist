@@ -1,5 +1,5 @@
 """
-Tests pour les outils de gestion des accès.
+Tests voor de outils de gestion des accès.
 
 Ce module teste les outils MCP pour la gestion des accès aux ressources Grist.
 """
@@ -29,7 +29,7 @@ async def test_list_organization_access(mock_grist_client, mock_ctx):
     }
     mock_grist_client.list_org_access.return_value = mock_access_info
     
-    # Patch la fonction get_client pour retourner notre mock
+    # Patch la fonction get_client pour geeft terugner notre mock
     with patch("mcp_server_grist.tools.access.get_client", return_value=mock_grist_client):
         result = await list_organization_access("org1", mock_ctx)
     
@@ -48,7 +48,7 @@ async def test_modify_organization_access(mock_grist_client, mock_ctx):
     # Configuration du mock
     mock_grist_client.modify_org_access.return_value = None
     
-    # Patch la fonction get_client pour retourner notre mock
+    # Patch la fonction get_client pour geeft terugner notre mock
     with patch("mcp_server_grist.tools.access.get_client", return_value=mock_grist_client):
         result = await modify_organization_access("org1", "user@example.com", "editors", mock_ctx)
     
@@ -67,7 +67,7 @@ async def test_modify_organization_access(mock_grist_client, mock_ctx):
 @pytest.mark.asyncio
 async def test_modify_organization_access_invalid_level(mock_grist_client, mock_ctx):
     """Teste l'outil modify_organization_access avec un niveau d'accès invalide."""
-    # Patch la fonction get_client pour retourner notre mock
+    # Patch la fonction get_client pour geeft terugner notre mock
     with patch("mcp_server_grist.tools.access.get_client", return_value=mock_grist_client):
         result = await modify_organization_access("org1", "user@example.com", "invalid", mock_ctx)
     
@@ -91,7 +91,7 @@ async def test_list_document_access(mock_grist_client, mock_ctx):
     }
     mock_grist_client.list_doc_access.return_value = mock_access_info
     
-    # Patch la fonction get_client pour retourner notre mock
+    # Patch la fonction get_client pour geeft terugner notre mock
     with patch("mcp_server_grist.tools.access.get_client", return_value=mock_grist_client):
         result = await list_document_access("doc1", mock_ctx)
     

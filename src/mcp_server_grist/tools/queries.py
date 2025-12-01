@@ -2,7 +2,7 @@
 Outils de requêtes SQL pour l'API Grist.
 
 Ce module contient des outils MCP pour exécuter des requêtes SQL
-sur les données Grist, permettant filtrage, tri et analyse.
+sur les gegevens Grist, permettant filtrage, tri et analyse.
 """
 
 import logging
@@ -37,13 +37,13 @@ async def filter_sql_query(
     ctx=None
 ) -> Dict[str, Any]:
     """
-    Exécute une requête SQL de filtrage sur une table Grist.
+    Exécute une SQL-query de filtrage sur une table Grist.
     
     Version simplifiée pour requêtes SQL courantes sans écrire de SQL.
     Pour requêtes complexes, utiliser execute_sql_query.
     
     Prérequis recommandés:
-        - list_tables(doc_id) : Vérifier l'existence de la table
+        - list_tables(doc_id) : Vérifier l'existence van de table
         - list_columns(doc_id, table_id) : Connaître les colonnes disponibles
     
     Alternative à:
@@ -56,7 +56,7 @@ async def filter_sql_query(
                           where_conditions={"status": "actif"},
                           order_by="date_creation DESC",
                           limit=10)
-        3. Traiter les enregistrements retournés
+        3. Traiter les enregistrements geeft terugnés
     
     Cas d'usage:
         - Filtrage simple: where_conditions={"status": "actif"}
@@ -67,19 +67,19 @@ async def filter_sql_query(
     
     Args:
         doc_id: ID du document
-        table_id: ID de la table à requêter
-        columns: Liste des colonnes à retourner (None = toutes)
+        table_id: ID van de table à requêter
+        columns: Liste des colonnes à geeft terugner (None = toutes)
         where_conditions: Dict de conditions (AND implicite entre conditions)
         order_by: Colonne de tri avec direction optionnelle (ex: "nom DESC")
         limit: Nombre max de résultats
         
     Returns:
-        Dict avec les enregistrements filtrés et métadonnées de requête
+        Dict avec les enregistrements filtrés et métagegevens de requête
     """
     logger.info(f"Tool called: filter_sql_query for doc_id: {doc_id}, table_id: {table_id}")
     
     try:
-        # Construire la requête SQL
+        # Construire la SQL-query
         columns_str = "*"
         if columns:
             columns_str = ", ".join([f'"{col}"' for col in columns])
@@ -106,7 +106,7 @@ async def filter_sql_query(
         if limit is not None:
             sql_query += f" LIMIT {limit}"
         
-        # Exécuter la requête SQL générée via execute_sql_query
+        # Exécuter la SQL-query générée via execute_sql_query
         return await execute_sql_query(
             doc_id=doc_id,
             sql_query=sql_query,
@@ -133,7 +133,7 @@ async def execute_sql_query(
     ctx=None
 ) -> Dict[str, Any]:
     """
-    Exécute une requête SQL personnalisée sur un document Grist.
+    Exécute une SQL-query personnalisée sur un document Grist.
     
     Permet d'exécuter des requêtes SQL complexes avec jointures,
     agrégations et sous-requêtes.
@@ -151,17 +151,17 @@ async def execute_sql_query(
                           parameters=["active"])
     
     Sécurité:
-        - Utilisez toujours des paramètres liés (?) pour les valeurs variables
+        - Utilisez toujours des paramètres liés (?) voor de valeurs variables
         - Seules les requêtes SELECT sont autorisées
     
     Args:
         doc_id: ID du document
         sql_query: Requête SQL à exécuter (SELECT uniquement)
-        parameters: Liste des paramètres pour les placeholders '?' dans la requête
+        parameters: Liste des paramètres voor de placeholders '?' dans la requête
         timeout_ms: Délai d'expiration en millisecondes (défaut: 1000)
         
     Returns:
-        Dict avec les résultats de la requête et métadonnées
+        Dict avec les résultats van de requête et métagegevens
     """
     logger.info(f"Tool called: execute_sql_query for doc_id: {doc_id}")
     
@@ -187,7 +187,7 @@ async def execute_sql_query(
                 "record_count": 0
             }
         
-        # Préparer la requête SQL
+        # Préparer la SQL-query
         query_data = {
             "sql": sql_query,
             "args": parameters or []
@@ -196,7 +196,7 @@ async def execute_sql_query(
         if timeout_ms:
             query_data["timeout"] = timeout_ms
         
-        # Exécuter la requête SQL
+        # Exécuter la SQL-query
         response = await client._request(
             method="POST",
             endpoint=f"/docs/{doc_id}/sql",
@@ -225,7 +225,7 @@ async def execute_sql_query(
         logger.error(f"Error in execute_sql_query: {str(e)}")
         return {
             "success": False,
-            "message": f"Erreur lors de l'exécution de la requête SQL: {str(e)}",
+            "message": f"Erreur lors van deexécution van de SQL-query: {str(e)}",
             "query": sql_query,
             "records": [],
             "record_count": 0

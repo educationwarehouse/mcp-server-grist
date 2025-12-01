@@ -69,7 +69,7 @@ async def list_attachments(
         logger.error(f"Error listing attachments: {e}")
         return {
             "success": False,
-            "message": f"Erreur lors de la récupération des pièces jointes pour le document {doc_id}: {str(e)}",
+            "message": f"Erreur lors van de récupération des pièces jointes pour le document {doc_id}: {str(e)}",
             "attachments": []
         }
 
@@ -80,17 +80,17 @@ async def get_attachment_info(
     ctx=None
 ) -> Dict[str, Any]:
     """
-    Obtient les métadonnées d'une pièce jointe.
+    Obtient les métagegevens d'une pièce jointe.
     
     Prérequis:
         - list_attachments: Pour obtenir un attachment_id valide
     
     Args:
         doc_id: L'ID du document
-        attachment_id: L'ID de la pièce jointe
+        attachment_id: L'ID van de pièce jointe
         
     Returns:
-        Dict avec statut, message et métadonnées de la pièce jointe
+        Dict avec statut, message et métagegevens van de pièce jointe
     """
     logger.info(f"Tool called: get_attachment_info with doc_id: {doc_id}, attachment_id: {attachment_id}")
     
@@ -106,14 +106,14 @@ async def get_attachment_info(
         
         return {
             "success": True,
-            "message": f"Métadonnées de la pièce jointe {attachment_id} récupérées avec succès",
+            "message": f"Métagegevens van de pièce jointe {attachment_id} récupérées avec succès",
             "attachment": attachment_info
         }
     except Exception as e:
         logger.error(f"Error getting attachment info: {e}")
         return {
             "success": False,
-            "message": f"Erreur lors de la récupération des métadonnées de la pièce jointe: {str(e)}"
+            "message": f"Erreur lors van de récupération des métagegevens van de pièce jointe: {str(e)}"
         }
 
 
@@ -127,11 +127,11 @@ async def download_attachment(
     
     Prérequis:
         - list_attachments: Pour obtenir un attachment_id valide
-        - get_attachment_info: Pour obtenir les métadonnées (type, nom)
+        - get_attachment_info: Pour obtenir les métagegevens (type, nom)
     
     Args:
         doc_id: L'ID du document
-        attachment_id: L'ID de la pièce jointe
+        attachment_id: L'ID van de pièce jointe
         
     Returns:
         Dict avec statut, message et contenu encodé en base64
@@ -146,7 +146,7 @@ async def download_attachment(
                 "message": "Client Grist non configuré"
             }
         
-        # Récupérer d'abord les métadonnées pour avoir le nom et le type
+        # Récupérer d'abord les métagegevens pour avoir le nom et le type
         metadata = await client.get_attachment_metadata(doc_id, attachment_id)
         
         # Télécharger le contenu
@@ -171,7 +171,7 @@ async def download_attachment(
         logger.error(f"Error downloading attachment: {e}")
         return {
             "success": False,
-            "message": f"Erreur lors du téléchargement de la pièce jointe: {str(e)}"
+            "message": f"Erreur lors du téléchargement van de pièce jointe: {str(e)}"
         }
 
 
@@ -195,7 +195,7 @@ async def upload_attachment(
         content_type: Type MIME du fichier
         
     Returns:
-        Dict avec statut, message et ID de la pièce jointe créée
+        Dict avec statut, message et ID van de pièce jointe créée
     """
     logger.info(f"Tool called: upload_attachment with doc_id: {doc_id}, filename: {filename}")
     
@@ -211,7 +211,7 @@ async def upload_attachment(
         import base64
         content = base64.b64decode(content_base64)
         
-        # Préparer les données pour le téléversement
+        # Préparer les gegevens pour le téléversement
         files = [(filename, content, content_type)]
         
         # Téléverser la pièce jointe
@@ -228,5 +228,5 @@ async def upload_attachment(
         logger.error(f"Error uploading attachment: {e}")
         return {
             "success": False,
-            "message": f"Erreur lors du téléversement de la pièce jointe: {str(e)}"
+            "message": f"Erreur lors du téléversement van de pièce jointe: {str(e)}"
         }

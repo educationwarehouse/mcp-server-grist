@@ -1,8 +1,8 @@
 """
 Outils MCP pour l'API Grist.
 
-Ce module regroupe tous les outils MCP disponibles pour interagir
-avec l'API Grist, organisés par catégories fonctionnelles.
+Ce module regroupe tous les outils MCP disponibles om mee te werken
+met de API Grist, organisés par catégories fonctionnelles.
 """
 
 from .access import register_access_tools

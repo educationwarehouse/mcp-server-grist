@@ -1,7 +1,7 @@
 """
-Client pour l'API Grist.
+Client voor de API Grist.
 
-Ce module fournit une classe client pour interagir avec l'API Grist,
+Deze module biedt een client-klasse om mee te werken met de API Grist,
 facilitant les opérations CRUD sur les organisations, espaces de travail,
 documents, tables, colonnes et enregistrements.
 """
@@ -21,13 +21,13 @@ from .version import __version__
 logger = logging.getLogger("grist_mcp_server")
 
 def mask_api_key(api_key: str) -> str:
-    """Masquer la clé API pour les logs."""
+    """Masquer la clé API voor de logs."""
     if len(api_key) > 10:
         return f"{api_key[:5]}...{api_key[-5:]}"
     return "[SET]"
 
 class GristClient:
-    """Client pour l'API Grist."""
+    """Client voor de API Grist."""
     
     def __init__(self, api_key: str, api_url: str):
         self.api_key = api_key
@@ -45,7 +45,7 @@ class GristClient:
                       endpoint: str, 
                       json_data: Optional[Dict[str, Any]] = None,
                       params: Optional[Dict[str, Any]] = None) -> Any:
-        """Effectue une requête à l'API Grist."""
+        """Voert een verzoek uit naar de API Grist."""
         # Fix URL construction: ensure endpoint starts with / and base URL doesn't end with /
         if not endpoint.startswith('/'):
             endpoint = '/' + endpoint
@@ -346,11 +346,11 @@ class GristClient:
         """Supprime des enregistrements d'une table."""
         logger.debug(f"Deleting records with IDs {record_ids} from table {table_id} in document {doc_id}")
         
-        # L'API Grist attend un tableau d'IDs directement
+        # De API Grist verwacht een array van ID's direct
         await self._request(
             "POST",
             f"/docs/{doc_id}/tables/{table_id}/data/delete",
-            json_data=record_ids  # Envoi direct de la liste d'IDs
+            json_data=record_ids  # Envoi direct van de liste d'IDs
         )
         logger.debug(f"Successfully deleted {len(record_ids)} records")
 
@@ -487,7 +487,7 @@ class GristClient:
         return data.get("records", [])
     
     async def get_attachment_metadata(self, doc_id: str, attachment_id: int) -> Dict[str, Any]:
-        """Obtient les métadonnées d'une pièce jointe spécifique."""
+        """Obtient les métagegevens d'une pièce jointe spécifique."""
         logger.debug(f"Getting metadata for attachment {attachment_id} in document {doc_id}")
         return await self._request("GET", f"/docs/{doc_id}/attachments/{attachment_id}")
     
@@ -549,14 +549,14 @@ class GristClient:
         return await self._request("DELETE", f"/docs/{doc_id}/webhooks/{webhook_id}")
     
     async def clear_webhook_queue(self, doc_id: str) -> None:
-        """Vide la file d'attente des webhooks pour un document."""
+        """Vivan de file d'attente des webhooks pour un document."""
         logger.debug(f"Clearing webhook queue for document {doc_id}")
         await self._request("DELETE", f"/docs/{doc_id}/webhooks/queue")
 
     # --- Helper Methods for Validation and Error Enhancement ---
     
     async def validate_table_exists(self, doc_id: str, table_id: str) -> Dict[str, Any]:
-        """Valide si une table existe et retourne des informations utiles si ce n'est pas le cas."""
+        """Valide si une table existe et geeft terugne des informations utiles si ce n'est pas le cas."""
         try:
             tables = await self.list_tables(doc_id)
             table_ids = [table.id for table in tables]
@@ -576,7 +576,7 @@ class GristClient:
             return {"exists": False, "error": f"Could not validate table: {str(e)}"}
     
     async def validate_columns_exist(self, doc_id: str, table_id: str, column_names: List[str]) -> Dict[str, Any]:
-        """Valide si des colonnes existent et retourne des informations utiles si ce n'est pas le cas."""
+        """Valide si des colonnes existent et geeft terugne des informations utiles si ce n'est pas le cas."""
         try:
             columns = await self.list_columns(doc_id, table_id)
             available_columns = [col.id for col in columns]
@@ -648,7 +648,7 @@ class GristClient:
                 formula_map["label_to_id"][col_label] = col_id
                 formula_map["formula_references"][col_label] = f"${col_id}"
                 
-                # Variantes de casse pour détection d'erreurs
+                # Variantes de casse pour détection d'fouts
                 formula_map["case_variants"][col_id.lower()] = col_id
                 formula_map["case_variants"][col_label.lower()] = col_id
             
@@ -657,7 +657,7 @@ class GristClient:
             return {"error": f"Could not generate formula map: {str(e)}"}
     
     async def validate_formula_syntax(self, doc_id: str, table_id: str, formula: str) -> Dict[str, Any]:
-        """Valide la syntaxe d'une formule et suggère des corrections."""
+        """Valivan de syntaxe d'une formule et suggère des corrections."""
         try:
             formula_map = await self.get_formula_column_map(doc_id, table_id)
             if "error" in formula_map:

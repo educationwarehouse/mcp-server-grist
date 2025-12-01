@@ -1,5 +1,5 @@
 """
-Tests pour les outils de gestion des enregistrements MCP.
+Tests voor de outils de gestion des enregistrements MCP.
 
 Ce module teste les outils MCP pour la manipulation des enregistrements Grist.
 """
@@ -29,7 +29,7 @@ async def test_add_grist_records(mock_grist_client, mock_ctx):
     # Configuration du mock
     mock_grist_client.add_records.return_value = [1, 2]
     
-    # Patch la fonction get_client pour retourner notre mock
+    # Patch la fonction get_client pour geeft terugner notre mock
     with patch("mcp_server_grist.tools.records.get_client", return_value=mock_grist_client):
         result = await add_grist_records(doc_id, table_id, records, mock_ctx)
     
@@ -44,7 +44,7 @@ async def test_add_grist_records(mock_grist_client, mock_ctx):
 
 @pytest.mark.asyncio
 async def test_add_grist_records_error(mock_grist_client, mock_ctx):
-    """Teste l'outil add_grist_records avec une erreur."""
+    """Teste l'outil add_grist_records avec une fout."""
     # Données d'entrée
     doc_id = "doc1"
     table_id = "table1"
@@ -53,16 +53,16 @@ async def test_add_grist_records_error(mock_grist_client, mock_ctx):
         {"name": "Test 2", "value": 200}
     ]
     
-    # Configuration du mock pour lever une exception
+    # Configuration du mock pour lever une uitzondering
     mock_grist_client.add_records.side_effect = ValueError("API Error")
     
-    # Patch la fonction get_client pour retourner notre mock
+    # Patch la fonction get_client pour geeft terugner notre mock
     with patch("mcp_server_grist.tools.records.get_client", return_value=mock_grist_client):
         result = await add_grist_records(doc_id, table_id, records, mock_ctx)
     
     # Vérifications
     assert result["success"] is False
-    assert "Erreur lors de l'ajout des enregistrements" in result["message"]
+    assert "Erreur lors van deajout des enregistrements" in result["message"]
     assert result["record_ids"] == []
 
 
@@ -82,7 +82,7 @@ async def test_add_grist_records_safe_success(mock_grist_client, mock_ctx):
     mock_grist_client.validate_columns_exist.return_value = {"valid": True}
     mock_grist_client.add_records.return_value = [1, 2]
     
-    # Patch la fonction get_client pour retourner notre mock
+    # Patch la fonction get_client pour geeft terugner notre mock
     with patch("mcp_server_grist.tools.records.get_client", return_value=mock_grist_client):
         result = await add_grist_records_safe(doc_id, table_id, records, mock_ctx)
     
@@ -108,7 +108,7 @@ async def test_add_grist_records_safe_invalid_table(mock_grist_client, mock_ctx)
         "suggestion": "table1"
     }
     
-    # Patch la fonction get_client pour retourner notre mock
+    # Patch la fonction get_client pour geeft terugner notre mock
     with patch("mcp_server_grist.tools.records.get_client", return_value=mock_grist_client):
         result = await add_grist_records_safe(doc_id, table_id, records, mock_ctx)
     
@@ -134,7 +134,7 @@ async def test_update_grist_records(mock_grist_client, mock_ctx):
     # Configuration du mock
     mock_grist_client.update_records.return_value = [1, 2]
     
-    # Patch la fonction get_client pour retourner notre mock
+    # Patch la fonction get_client pour geeft terugner notre mock
     with patch("mcp_server_grist.tools.records.get_client", return_value=mock_grist_client):
         result = await update_grist_records(doc_id, table_id, records, mock_ctx)
     
@@ -158,7 +158,7 @@ async def test_update_grist_records_missing_id(mock_grist_client, mock_ctx):
         {"name": "Missing ID"}  # Pas d'ID
     ]
     
-    # Patch la fonction get_client pour retourner notre mock
+    # Patch la fonction get_client pour geeft terugner notre mock
     with patch("mcp_server_grist.tools.records.get_client", return_value=mock_grist_client):
         result = await update_grist_records(doc_id, table_id, records, mock_ctx)
     
@@ -182,7 +182,7 @@ async def test_delete_grist_records(mock_grist_client, mock_ctx):
     # Configuration du mock
     mock_grist_client.delete_records.return_value = None
     
-    # Patch la fonction get_client pour retourner notre mock
+    # Patch la fonction get_client pour geeft terugner notre mock
     with patch("mcp_server_grist.tools.records.get_client", return_value=mock_grist_client):
         result = await delete_grist_records(doc_id, table_id, record_ids, mock_ctx)
     
@@ -202,7 +202,7 @@ async def test_delete_grist_records_invalid_id(mock_grist_client, mock_ctx):
     table_id = "table1"
     record_ids = [1, "invalid", 3]
     
-    # Patch la fonction get_client pour retourner notre mock
+    # Patch la fonction get_client pour geeft terugner notre mock
     with patch("mcp_server_grist.tools.records.get_client", return_value=mock_grist_client):
         result = await delete_grist_records(doc_id, table_id, record_ids, mock_ctx)
     

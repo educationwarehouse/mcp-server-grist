@@ -39,16 +39,16 @@ async def add_grist_records(
     
     Args:
         doc_id: L'ID du document Grist
-        table_id: L'ID de la table
+        table_id: L'ID van de table
         records: Liste des enregistrements à ajouter. Chaque enregistrement est un dictionnaire
-                où les clés sont les noms des colonnes et les valeurs sont les données.
+                où les clés sont les noms des colonnes et les valeurs sont les gegevens.
                 Exemple: [{"nom": "Dupont", "prénom": "Jean", "âge": 35}]
                 
     Returns:
         Dict avec statut, message et IDs des enregistrements créés:
         {
             "success": True/False,
-            "message": "Message de succès ou d'erreur",
+            "message": "Message de succès ou d'fout",
             "record_ids": [1, 2, 3]  # IDs des enregistrements créés
         }
     """
@@ -74,7 +74,7 @@ async def add_grist_records(
         logger.error(f"Error in add_grist_records: {str(e)}")
         return {
             "success": False,
-            "message": f"Erreur lors de l'ajout des enregistrements: {str(e)}",
+            "message": f"Erreur lors van deajout des enregistrements: {str(e)}",
             "record_ids": []
         }
 
@@ -86,9 +86,9 @@ async def add_grist_records_safe(
     ctx=None
 ) -> Dict[str, Any]:
     """
-    Ajoute des enregistrements avec validation préalable de la structure.
+    Ajoute des enregistrements avec validation préalable van de structure.
     
-    Cette version sécurisée valide l'existence de la table et des colonnes
+    Cette version sécurisée valivan deexistence van de table et des colonnes
     avant d'ajouter les enregistrements, et suggère des corrections si nécessaire.
     
     Prérequis:
@@ -101,7 +101,7 @@ async def add_grist_records_safe(
     
     Args:
         doc_id: L'ID du document
-        table_id: L'ID de la table
+        table_id: L'ID van de table
         records: Liste des enregistrements à ajouter
         
     Returns:
@@ -161,7 +161,7 @@ async def add_grist_records_safe(
         logger.error(f"Error in add_grist_records_safe: {str(e)}")
         return {
             "success": False,
-            "message": f"Erreur lors de l'ajout sécurisé des enregistrements: {str(e)}",
+            "message": f"Erreur lors van deajout sécurisé des enregistrements: {str(e)}",
             "record_ids": []
         }
 
@@ -184,7 +184,7 @@ async def update_grist_records(
     
     Args:
         doc_id: L'ID du document
-        table_id: L'ID de la table
+        table_id: L'ID van de table
         records: Liste des enregistrements à mettre à jour. 
                 Chaque enregistrement doit contenir un champ 'id'
                 Exemple: [{"id": 1, "nom": "Dupont", "prénom": "Jean"}]
@@ -223,7 +223,7 @@ async def update_grist_records(
         logger.error(f"Error in update_grist_records: {str(e)}")
         return {
             "success": False,
-            "message": f"Erreur lors de la mise à jour des enregistrements: {str(e)}",
+            "message": f"Erreur lors van de mise à jour des enregistrements: {str(e)}",
             "record_ids": []
         }
 
@@ -246,7 +246,7 @@ async def delete_grist_records(
     
     Args:
         doc_id: L'ID du document
-        table_id: L'ID de la table
+        table_id: L'ID van de table
         record_ids: Liste des IDs des enregistrements à supprimer
                 
     Returns:
@@ -280,5 +280,5 @@ async def delete_grist_records(
         logger.error(f"Error in delete_grist_records: {str(e)}")
         return {
             "success": False,
-            "message": f"Erreur lors de la suppression des enregistrements: {str(e)}"
+            "message": f"Erreur lors van de suppression des enregistrements: {str(e)}"
         }

@@ -1,5 +1,5 @@
 """
-Tests pour les outils MCP Grist.
+Tests voor de outils MCP Grist.
 """
 import os
 import unittest
@@ -26,7 +26,7 @@ from grist_mcp_server import (
 )
 
 class TestMCPTools(unittest.TestCase):
-    """Tests unitaires pour les outils MCP."""
+    """Tests unitaires voor de outils MCP."""
 
     def setUp(self):
         """Configuration avant chaque test."""

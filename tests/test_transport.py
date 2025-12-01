@@ -1,5 +1,5 @@
 """
-Tests pour les transports MCP.
+Tests voor de transports MCP.
 """
 import os
 import unittest
@@ -48,11 +48,11 @@ class TestTransport(unittest.TestCase):
             self.assertIn('"stdio", "streamable-http", "sse"', content)
 
     def test_api_key_check(self):
-        """Teste la vérification de la clé API."""
+        """Teste la vérification van de clé API."""
         # Vérifier que le code principal vérifie bien la clé API
         with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'grist_mcp_server.py'), 'r') as f:
             content = f.read()
-            # Vérifier que la vérification de la clé API est présente
+            # Vérifier que la vérification van de clé API est présente
             self.assertIn('api_key = os.environ.get("GRIST_API_KEY")', content)
             self.assertIn('if not api_key:', content)
             # Vérifier qu'il y a bien un exit en cas d'absence de clé API

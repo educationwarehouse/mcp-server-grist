@@ -1,34 +1,34 @@
-# Politique de sécurité
+# Beveiligingsbeleid
 
-## Signalement de vulnérabilités
+## Rapportage van beveiligingskwetsbaarheden
 
-Si vous découvrez une vulnérabilité de sécurité, merci de nous la signaler via Github.
-## Mesures de sécurité
+Als u een beveiligingskwetsbaarheid ontdekt, kunt u ons dit via Github melden.
+## Beveiligingsmaatregelen
 
-### Authentification et autorisation
-- Utilisation de clés API Grist pour l'authentification
-- Principe du moindre privilège appliqué aux accès
-- Validation stricte des entrées utilisateur
+### Authenticatie en autorisatie
+- Gebruik van Grist API-sleutels voor authenticatie
+- Principe van minimale privileges toegepast op toegang
+- Strikte validatie van gebruikersinvoer
 
-### Protection des données
-- Les clés API sont stockées de manière sécurisée
-- Les données sensibles sont masquées dans les logs
-- Communication chiffrée avec l'API Grist
+### Gegevensbescherming
+- API-sleutels worden veilig opgeslagen
+- Gevoelige gegevens zijn gemaskeerd in logs
+- Versleutelde communicatie met de Grist API
 
-### Sécurité du code
-- Validation des entrées pour toutes les requêtes API
-- Gestion sécurisée des erreurs
-- Tests de sécurité réguliers
+### Codebeveiliging
+- Validatie van invoer voor alle API-verzoeken
+- Veilige foutafhandeling
+- Regelmatige beveiligingstests
 
-## Bonnes pratiques recommandées
+## Aanbevolen best practices
 
-1. Ne jamais exposer votre clé API Grist publiquement
-2. Utiliser des variables d'environnement pour les informations sensibles
-3. Mettre à jour régulièrement les dépendances
-4. Vérifier les logs pour détecter des activités suspectes
+1. Nooit uw Grist API-sleutel openbaar maken
+2. Omgevingsvariabelen gebruiken voor gevoelige informatie
+3. Regelmatig afhankelijkheden bijwerken
+4. Logs controleren op verdachte activiteiten
 
-## Responsabilités
+## Verantwoordelijkheden
 
-- Les utilisateurs sont responsables de la sécurité de leurs clés API
-- Les contributeurs doivent suivre les bonnes pratiques de sécurité
-- Les mainteneurs s'engagent à répondre rapidement aux signalements de vulnérabilités 
+- Gebruikers zijn verantwoordelijk voor de beveiliging van hun API-sleutels
+- Bijdragers moeten beveiligingsbest practices volgen
+- Onderhouders zeggen toe snel op beveiligingsrapportages te reageren 
