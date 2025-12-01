@@ -1,42 +1,44 @@
 FROM python:3.10-slim
 
-# Définir des variables d'environnement
+# Stel omgevingsvariabelen in
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
 ENV PYTHONIOENCODING=utf-8
 ENV LOG_LEVEL=INFO
 
-# Créer et définir le répertoire de travail
+# Maak en stel de werkmap in
 WORKDIR /app
 
-# Copier les fichiers de dépendances et installer les dépendances
+# Kopieer de afhankelijkheidsbestanden en installeer afhankelijkheden
 COPY requirements.txt .
 COPY pyproject.toml .
+COPY src ./src
 RUN pip install --no-cache-dir -U pip && \
-    pip install --no-cache-dir -r requirements.txt
+    pip install --no-cache-dir -r requirements.txt && \
+    pip install --no-cache-dir -e .
 
-# Copier le reste du code
+# Kopieer de rest van de code
 COPY . .
 
-# Exposer les ports pour les modes HTTP
+# Stel poorten in voor HTTP-modi
 EXPOSE 8000
 
-# Définir les variables d'environnement pour la configuration de Grist
+# Stel omgevingsvariabelen in voor Grist-configuratie
 ENV GRIST_API_KEY=""
 ENV GRIST_API_HOST="https://grist.numerique.gouv.fr/api"
 
-# Point d'entrée avec support des différents modes de transport
-ENTRYPOINT ["python", "-m", "grist_mcp_server"]
+# Invoerpunt met ondersteuning voor verschillende transportmodi
+ENTRYPOINT ["python", "-m", "mcp_server_grist"]
 
-# Par défaut, utiliser le mode stdio
+# Standaard stdio-modus gebruiken
 CMD ["--transport", "stdio"]
 
-# Exemples d'utilisation du conteneur:
-# Mode stdio (par défaut):
+# Voorbeelden van containergebruik:
+# Stdio-modus (standaard):
 #   docker run --rm -i -e GRIST_API_KEY=your_key mcp/grist-mcp-server
 # 
-# Mode streamable-http:
+# Streamable-http-modus:
 #   docker run --rm -p 8000:8000 -e GRIST_API_KEY=your_key mcp/grist-mcp-server --transport streamable-http
 #
-# Mode SSE:
+# SSE-modus:
 #   docker run --rm -p 8000:8000 -e GRIST_API_KEY=your_key mcp/grist-mcp-server --transport sse
