@@ -25,7 +25,7 @@ def parse_args():
     Returns:
         Les arguments analysés.
     """
-    parser = argparse.ArgumentParser(beschrijving='Serveur MCP pour l\'API Grist')
+    parser = argparse.ArgumentParser(description='Serveur MCP voor de Grist API')
     
     # Options de transport
     parser.add_argument(
