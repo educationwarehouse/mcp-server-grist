@@ -1,8 +1,8 @@
 """
-Configuration et gestion du serveur MCP pour Grist.
+Configuratie en beheer van de MCP-server voor Grist.
 
-Ce module configure et initialise le serveur MCP avec les outils
-appropriés om mee te werken met de API Grist.
+Deze module configureert en initialiseert de MCP-server met de tools
+passend om mee te werken met de Grist API.
 """
 
 import logging
@@ -15,16 +15,16 @@ from fastmcp import FastMCP
 from .tools import register_all_tools
 from .version import __version__
 
-# Configurer le logger
+# Configureer de logger
 logger = logging.getLogger("grist_mcp_server")
 
 
 def init_logging(debug: bool = False):
     """
-    Initialise la configuration de logging.
+    Initialiseert de loggingconfiguratie.
     
     Args:
-        debug: Si True, active le niveau de log DEBUG.
+        debug: Indien True, activeert u het DEBUG-logniveau.
     """
     load_dotenv()
     
@@ -40,29 +40,29 @@ def init_logging(debug: bool = False):
         datefmt='%Y-%m-%d %H:%M:%S'
     )
     
-    # Réduire la verbosité des logs de bibliothèques externes
+    # Verminder de breedvoerigheid van logboeken van externe bibliotheken
     logging.getLogger("httpx").setLevel(logging.WARNING)
     logging.getLogger("httpcore").setLevel(logging.WARNING)
 
 
 def create_mcp_server(debug: bool = False, parameters: Optional[Dict[str, str]] = None) -> FastMCP:
     """
-    Crée et configure une instance du serveur MCP.
+    Maakt en configureert een exemplaar van de MCP-server.
     
     Args:
-        debug: Si True, active le mode debug.
-        parameters: Paramètres MCP fournis par Claude Desktop
+        debug: Indien True, activeert u de debugmodus.
+        parameters: MCP-parameters geleverd door Claude Desktop
         
     Returns:
-        L'instance configurée du serveur MCP.
+        Het geconfigureerde exemplaar van de MCP-server.
     """
-    # Initialiser le logging
+    # Initialiseer de logging
     init_logging(debug)
     
-    # Vérifier la présence van de clé API Grist
+    # Controleer of de Grist API-sleutel aanwezig is
     load_dotenv()
     
-    # Priorité aux paramètres MCP fournis par Claude Desktop
+    # Prioriteit voor MCP-parameters geleverd door Claude Desktop
     if parameters and "GRIST_API_KEY" in parameters:
         os.environ["GRIST_API_KEY"] = parameters["GRIST_API_KEY"]
     
@@ -73,85 +73,85 @@ def create_mcp_server(debug: bool = False, parameters: Optional[Dict[str, str]] 
     
     if not api_key:
         logger.warning(
-            "GRIST_API_KEY n'est pas définie. "
-            "Définissez-la dans le fichier .env, comme variable d'environnement, "
-            "ou dans la configuration MCP de Claude Desktop."
+            "GRIST_API_KEY is niet ingesteld. "
+            "Stel deze in in het .env-bestand, als omgevingsvariabele, "
+            "of in de MCP-configuratie van Claude Desktop."
         )
     
-    # Configurer le serveur MCP
+    # Configureer de MCP-server
     mcp = FastMCP(
         name="GristMCP",
         version=__version__
     )
     
-    # Les versions récentes de FastMCP n'utilisent plus set_system_message
-    # Nous gardons les instructions pour référence
+    # Recente versies van FastMCP gebruiken set_system_message niet meer
+    # We behouden de instructies ter referentie
     # get_mcp_instructions()
     
-    # Enregistrer tous les outils sur le serveur
+    # Registreer alle tools op de server
     register_all_tools(mcp)
     
-    logger.info(f"Serveur MCP Grist v{__version__} initialisé")
+    logger.info(f"MCP Grist server v{__version__} geïnitialiseerd")
     return mcp
 
 
 def get_mcp_instructions() -> str:
     """
-    Retourne les instructions système voor de modèles utilisant le serveur MCP.
+    Geeft de systeeminstructies terug voor modellen die de MCP-server gebruiken.
     
     Returns:
-        Instructions système formatées.
+        Geopmaakte systeeminstructies.
     """
     return """
-# Serveur MCP Grist
+# MCP Grist server
 
-Ce serveur MCP vous permet d'interagir met de API Grist pour accéder aux gegevens 
-et effectuer des actions sur des documents Grist.
+Deze MCP-server stelt u in staat om met de Grist API te interacteren om gegevens
+in Grist-documenten te raadplegen en bewerkingen uit te voeren.
 
-## Architecture hiérarchique
+## Hiërarchische architectuur
 
-De API Grist s'organise de façon hiérarchique:
-1. Organisation
-2. Workspace (espace de travail)
+De Grist API is hiërarchisch gestructureerd:
+1. Organisatie
+2. Werkruimte
 3. Document
-4. Table
-5. Colonne
-6. Enregistrement (record)
+4. Tabel
+5. Kolom
+6. Record
 
-## Flux de travail essentiels
+## Essentiële werkstromen
 
-Pour explorer les gegevens:
-1. `list_organizations()` → obtenir un org_id
-2. `list_workspaces(org_id)` → obtenir un workspace_id
-3. `list_documents(workspace_id)` → obtenir un doc_id
-4. `list_tables(doc_id)` → obtenir un table_id
-5. `list_columns(doc_id, table_id)` → voir la structure
-6. `list_records(doc_id, table_id)` → accéder aux gegevens
+Om gegevens te verkennen:
+1. `list_organizations()` → org_id verkrijgen
+2. `list_workspaces(org_id)` → workspace_id verkrijgen
+3. `list_documents(workspace_id)` → doc_id verkrijgen
+4. `list_tables(doc_id)` → table_id verkrijgen
+5. `list_columns(doc_id, table_id)` → structuur bekijken
+6. `list_records(doc_id, table_id)` → gegevens raadplegen
 
-Pour modifier des gegevens:
-1. Explorer la structure (comme ci-dessus)
-2. `add_grist_records(doc_id, table_id, records)` → ajouter
-3. `update_grist_records(doc_id, table_id, records)` → modifier
-4. `delete_grist_records(doc_id, table_id, record_ids)` → supprimer
+Om gegevens te wijzigen:
+1. De structuur verkennen (zoals hierboven)
+2. `add_grist_records(doc_id, table_id, records)` → toevoegen
+3. `update_grist_records(doc_id, table_id, records)` → wijzigen
+4. `delete_grist_records(doc_id, table_id, record_ids)` → verwijderen
 
-Pour des requêtes avancées:
-- `filter_sql_query(doc_id, table_id, where_conditions={"status": "actif"})` → filtrer
-- `execute_sql_query(doc_id, "SELECT * FROM Table1 WHERE status = ?", ["actif"])` → SQL
+Voor geavanceerde query's:
+- `filter_sql_query(doc_id, table_id, where_conditions={"status": "actief"})` → filteren
+- `execute_sql_query(doc_id, "SELECT * FROM Table1 WHERE status = ?", ["actief"])` → SQL
 
-## Catégories d'outils
+## Toolcategorieën
 
-1. **Navigation** - explorer la structure
-2. **Records** - manipuler les enregistrements
-3. **Queries** - exécuter des requêtes SQL
-4. **Administration** - gérer les objets (workspaces, docs, etc.)
-5. **Attachments** - gérer les pièces jointes
-6. **Webhooks** - gérer les webhooks Grist
+1. **Navigatie** - structuur verkennen
+2. **Records** - records manipuleren
+3. **Query's** - SQL-query's uitvoeren
+4. **Beheer** - objecten beheren (werkruimten, docs, enz.)
+5. **Bijlagen** - bijlagen beheren
+6. **Webhooks** - Grist webhooks beheren
 
-## Important
+## Belangrijk
 
-- Toutes les opérations nécessitent un `doc_id` valide
-- Les valeurs d'ID sont sensibles à la casse
-- Pour les nouveaux utilisateurs, commencez par `list_organizations()`
-- Utilisez les outils "safe" pour une validation supplémentaire
-- Les fouts incluent souvent des suggestions utiles
+- Alle bewerkingen vereisen een geldige `doc_id`
+- ID-waarden zijn hoofdlettergevoelig
+- Nieuwe gebruikers moeten beginnen met `list_organizations()`
+- Gebruik de "safe" tools voor aanvullende validatie
+- Fouten bevatten vaak nuttige suggesties
     """

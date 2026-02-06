@@ -1,8 +1,8 @@
 """
-Outils MCP pour l'API Grist.
+MCP-tools voor de Grist API.
 
-Ce module regroupe tous les outils MCP disponibles om mee te werken
-met de API Grist, organisés par catégories fonctionnelles.
+Deze module groepeert alle beschikbare MCP-tools om mee te werken
+met de Grist API, georganiseerd per functionele categorie.
 """
 
 from .access import register_access_tools
@@ -17,33 +17,33 @@ from .webhooks import register_webhook_tools
 
 def register_all_tools(mcp_server):
     """
-    Enregistre tous les outils MCP disponibles sur le serveur.
+    Registreert alle beschikbare MCP-tools op de server.
     
-    Cette fonction centralise l'enregistrement de tous les outils
-    pour faciliter leur gestion et leur découverte.
+    Deze functie centraliseert de registratie van alle tools
+    om hun beheer en detectie te vergemakkelijken.
     
     Args:
-        mcp_server: L'instance du serveur MCP sur laquelle enregistrer les outils.
+        mcp_server: Het exemplaar van de MCP-server waarop de tools moeten worden geregistreerd.
     """
-    # Navigation (lecture)
+    # Navigatie (lezen)
     register_navigation_tools(mcp_server)
     
-    # Records (écriture)
+    # Records (schrijven)
     register_record_tools(mcp_server)
     
-    # Queries (requêtes SQL)
+    # Query's (SQL-query's)
     register_query_tools(mcp_server)
     
-    # Administration
+    # Beheer
     register_admin_tools(mcp_server)
     
-    # Gestion des accès
+    # Toegangsbeheer
     register_access_tools(mcp_server)
     
-    # Export et téléchargement
+    # Export en downloaden
     register_export_tools(mcp_server)
     
-    # Pièces jointes
+    # Bijlagen
     register_attachment_tools(mcp_server)
     
     # Webhooks

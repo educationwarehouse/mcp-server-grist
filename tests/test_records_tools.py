@@ -1,7 +1,7 @@
 """
-Tests voor de outils de gestion des enregistrements MCP.
+Tests voor de MCP recordbeheertools.
 
-Ce module teste les outils MCP pour la manipulation des enregistrements Grist.
+Deze module test de MCP-tools voor het manipuleren van Grist-records.
 """
 
 import pytest
@@ -17,8 +17,8 @@ from mcp_server_grist.tools.records import (
 
 @pytest.mark.asyncio
 async def test_add_grist_records(mock_grist_client, mock_ctx):
-    """Teste l'outil add_grist_records."""
-    # Données d'entrée
+    """Test de add_grist_records tool."""
+    # Invoergegevens
     doc_id = "doc1"
     table_id = "table1"
     records = [
@@ -26,26 +26,26 @@ async def test_add_grist_records(mock_grist_client, mock_ctx):
         {"name": "Test 2", "value": 200}
     ]
     
-    # Configuration du mock
+    # Mockconfiguratie
     mock_grist_client.add_records.return_value = [1, 2]
     
-    # Patch la fonction get_client pour geeft terugner notre mock
+    # Patch de get_client functie om onze mock terug te geven
     with patch("mcp_server_grist.tools.records.get_client", return_value=mock_grist_client):
         result = await add_grist_records(doc_id, table_id, records, mock_ctx)
     
-    # Vérifications
+    # Verificaties
     assert result["success"] is True
-    assert "2 enregistrements ajoutés" in result["message"]
+    assert "2 records toegevoegd" in result["message"]
     assert result["record_ids"] == [1, 2]
     
-    # Vérifier que la méthode a été appelée avec les bons paramètres
+    # Verifieer dat de methode is aangeroepen met de juiste parameters
     mock_grist_client.add_records.assert_called_once_with(doc_id, table_id, records)
 
 
 @pytest.mark.asyncio
 async def test_add_grist_records_error(mock_grist_client, mock_ctx):
-    """Teste l'outil add_grist_records avec une fout."""
-    # Données d'entrée
+    """Test de add_grist_records tool met een fout."""
+    # Invoergegevens
     doc_id = "doc1"
     table_id = "table1"
     records = [
@@ -53,23 +53,23 @@ async def test_add_grist_records_error(mock_grist_client, mock_ctx):
         {"name": "Test 2", "value": 200}
     ]
     
-    # Configuration du mock pour lever une uitzondering
+    # Mockconfiguratie om een uitzondering op te werpen
     mock_grist_client.add_records.side_effect = ValueError("API Error")
     
-    # Patch la fonction get_client pour geeft terugner notre mock
+    # Patch de get_client functie om onze mock terug te geven
     with patch("mcp_server_grist.tools.records.get_client", return_value=mock_grist_client):
         result = await add_grist_records(doc_id, table_id, records, mock_ctx)
     
-    # Vérifications
+    # Verificaties
     assert result["success"] is False
-    assert "Erreur lors van deajout des enregistrements" in result["message"]
+    assert "Fout bij toevoegen van records" in result["message"]
     assert result["record_ids"] == []
 
 
 @pytest.mark.asyncio
 async def test_add_grist_records_safe_success(mock_grist_client, mock_ctx):
-    """Teste l'outil add_grist_records_safe avec succès."""
-    # Données d'entrée
+    """Test de add_grist_records_safe tool met succes."""
+    # Invoergegevens
     doc_id = "doc1"
     table_id = "table1"
     records = [
@@ -77,30 +77,30 @@ async def test_add_grist_records_safe_success(mock_grist_client, mock_ctx):
         {"name": "Test 2", "value": 200}
     ]
     
-    # Configuration des mocks
+    # Mockconfiguratie
     mock_grist_client.validate_table_exists.return_value = {"exists": True}
     mock_grist_client.validate_columns_exist.return_value = {"valid": True}
     mock_grist_client.add_records.return_value = [1, 2]
     
-    # Patch la fonction get_client pour geeft terugner notre mock
+    # Patch de get_client functie om onze mock terug te geven
     with patch("mcp_server_grist.tools.records.get_client", return_value=mock_grist_client):
         result = await add_grist_records_safe(doc_id, table_id, records, mock_ctx)
     
-    # Vérifications
+    # Verificaties
     assert result["success"] is True
-    assert "2 enregistrements ajoutés avec succès après validation" in result["message"]
+    assert "2 records succesvol toegevoegd na validatie" in result["message"]
     assert result["record_ids"] == [1, 2]
 
 
 @pytest.mark.asyncio
 async def test_add_grist_records_safe_invalid_table(mock_grist_client, mock_ctx):
-    """Teste add_grist_records_safe avec une table invalide."""
-    # Données d'entrée
+    """Test add_grist_records_safe met een ongeldig tabel."""
+    # Invoergegevens
     doc_id = "doc1"
     table_id = "invalid_table"
     records = [{"name": "Test"}]
     
-    # Configuration du mock pour une table inexistante
+    # Mockconfiguratie voor een niet-bestaande tabel
     mock_grist_client.validate_table_exists.return_value = {
         "exists": False,
         "error": "Table 'invalid_table' not found",
@@ -108,11 +108,11 @@ async def test_add_grist_records_safe_invalid_table(mock_grist_client, mock_ctx)
         "suggestion": "table1"
     }
     
-    # Patch la fonction get_client pour geeft terugner notre mock
+    # Patch de get_client functie om onze mock terug te geven
     with patch("mcp_server_grist.tools.records.get_client", return_value=mock_grist_client):
         result = await add_grist_records_safe(doc_id, table_id, records, mock_ctx)
     
-    # Vérifications
+    # Verificaties
     assert result["success"] is False
     assert "Table 'invalid_table' not found" in result["message"]
     assert "available_tables" in result
@@ -122,8 +122,8 @@ async def test_add_grist_records_safe_invalid_table(mock_grist_client, mock_ctx)
 
 @pytest.mark.asyncio
 async def test_update_grist_records(mock_grist_client, mock_ctx):
-    """Teste l'outil update_grist_records."""
-    # Données d'entrée
+    """Test de update_grist_records tool."""
+    # Invoergegevens
     doc_id = "doc1"
     table_id = "table1"
     records = [
@@ -131,84 +131,84 @@ async def test_update_grist_records(mock_grist_client, mock_ctx):
         {"id": 2, "name": "Updated 2", "value": 250}
     ]
     
-    # Configuration du mock
+    # Mockconfiguratie
     mock_grist_client.update_records.return_value = [1, 2]
     
-    # Patch la fonction get_client pour geeft terugner notre mock
+    # Patch de get_client functie om onze mock terug te geven
     with patch("mcp_server_grist.tools.records.get_client", return_value=mock_grist_client):
         result = await update_grist_records(doc_id, table_id, records, mock_ctx)
     
-    # Vérifications
+    # Verificaties
     assert result["success"] is True
-    assert "2 enregistrements mis à jour" in result["message"]
+    assert "2 records bijgewerkt" in result["message"]
     assert result["record_ids"] == [1, 2]
     
-    # Vérifier que la méthode a été appelée avec les bons paramètres
+    # Verifieer dat de methode is aangeroepen met de juiste parameters
     mock_grist_client.update_records.assert_called_once_with(doc_id, table_id, records)
 
 
 @pytest.mark.asyncio
 async def test_update_grist_records_missing_id(mock_grist_client, mock_ctx):
-    """Teste update_grist_records avec un enregistrement sans ID."""
-    # Données d'entrée avec un enregistrement sans ID
+    """Test update_grist_records met een record zonder ID."""
+    # Invoergegevens met een record zonder ID
     doc_id = "doc1"
     table_id = "table1"
     records = [
         {"id": 1, "name": "Updated 1"},
-        {"name": "Missing ID"}  # Pas d'ID
+        {"name": "Missing ID"}  # Geen ID
     ]
     
-    # Patch la fonction get_client pour geeft terugner notre mock
+    # Patch de get_client functie om onze mock terug te geven
     with patch("mcp_server_grist.tools.records.get_client", return_value=mock_grist_client):
         result = await update_grist_records(doc_id, table_id, records, mock_ctx)
     
-    # Vérifications
+    # Verificaties
     assert result["success"] is False
-    assert "n'a pas d'ID" in result["message"]
+    assert "heeft geen ID" in result["message"]
     assert result["record_ids"] == []
     
-    # Vérifier que la méthode n'a pas été appelée
+    # Verifieer dat de methode niet is aangeroepen
     mock_grist_client.update_records.assert_not_called()
 
 
 @pytest.mark.asyncio
 async def test_delete_grist_records(mock_grist_client, mock_ctx):
-    """Teste l'outil delete_grist_records."""
-    # Données d'entrée
+    """Test de delete_grist_records tool."""
+    # Invoergegevens
     doc_id = "doc1"
     table_id = "table1"
     record_ids = [1, 2, 3]
     
-    # Configuration du mock
+    # Mockconfiguratie
     mock_grist_client.delete_records.return_value = None
     
-    # Patch la fonction get_client pour geeft terugner notre mock
+    # Patch de get_client functie om onze mock terug te geven
     with patch("mcp_server_grist.tools.records.get_client", return_value=mock_grist_client):
         result = await delete_grist_records(doc_id, table_id, record_ids, mock_ctx)
     
-    # Vérifications
+    # Verificaties
     assert result["success"] is True
-    assert "3 enregistrements supprimés" in result["message"]
+    assert "3 records verwijderd" in result["message"]
     
-    # Vérifier que la méthode a été appelée avec les bons paramètres
+    # Verifieer dat de methode is aangeroepen met de juiste parameters
     mock_grist_client.delete_records.assert_called_once_with(doc_id, table_id, record_ids)
 
 
 @pytest.mark.asyncio
 async def test_delete_grist_records_invalid_id(mock_grist_client, mock_ctx):
-    """Teste delete_grist_records avec un ID invalide."""
-    # Données d'entrée avec un ID non entier
+    """Test delete_grist_records met een ongeldig ID."""
+    # Invoergegevens met een niet-integer ID
     doc_id = "doc1"
     table_id = "table1"
     record_ids = [1, "invalid", 3]
     
-    # Patch la fonction get_client pour geeft terugner notre mock
+    # Patch de get_client functie om onze mock terug te geven
     with patch("mcp_server_grist.tools.records.get_client", return_value=mock_grist_client):
         result = await delete_grist_records(doc_id, table_id, record_ids, mock_ctx)
     
-    # Vérifications
+    # Verificaties
     assert result["success"] is False
-    assert "n'est pas un entier" in result["message"]
+    assert "is geen geheel getal" in result["message"]
     
-    # Vérifier que la méthode n'a pas été appelée
+    # Verifieer dat de methode niet is aangeroepen
     mock_grist_client.delete_records.assert_not_called()

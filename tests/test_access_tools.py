@@ -1,7 +1,7 @@
 """
-Tests voor de outils de gestion des accès.
+Tests voor de toegangsbeheerstools.
 
-Ce module teste les outils MCP pour la gestion des accès aux ressources Grist.
+Deze module test de MCP-tools voor het beheren van toegang tot Grist-bronnen.
 """
 
 import pytest
@@ -19,8 +19,8 @@ from mcp_server_grist.tools.access import (
 
 @pytest.mark.asyncio
 async def test_list_organization_access(mock_grist_client, mock_ctx):
-    """Teste l'outil list_organization_access."""
-    # Configuration du mock
+    """Test de list_organization_access tool."""
+    # Mockconfiguratie
     mock_access_info = {
         "users": {
             "user1@example.com": "owners",
@@ -29,34 +29,34 @@ async def test_list_organization_access(mock_grist_client, mock_ctx):
     }
     mock_grist_client.list_org_access.return_value = mock_access_info
     
-    # Patch la fonction get_client pour geeft terugner notre mock
+    # Patch de get_client functie om onze mock terug te geven
     with patch("mcp_server_grist.tools.access.get_client", return_value=mock_grist_client):
         result = await list_organization_access("org1", mock_ctx)
     
-    # Vérifications
+    # Verificaties
     assert result["success"] is True
-    assert "récupérés avec succès" in result["message"]
+    assert "succesvol opgehaald" in result["message"]
     assert result["access"] == mock_access_info
     
-    # Vérifier que la méthode a été appelée avec le bon paramètre
+    # Verifieer dat de methode is aangeroepen met de juiste parameter
     mock_grist_client.list_org_access.assert_called_once_with("org1")
 
 
 @pytest.mark.asyncio
 async def test_modify_organization_access(mock_grist_client, mock_ctx):
-    """Teste l'outil modify_organization_access."""
-    # Configuration du mock
+    """Test de modify_organization_access tool."""
+    # Mockconfiguratie
     mock_grist_client.modify_org_access.return_value = None
     
-    # Patch la fonction get_client pour geeft terugner notre mock
+    # Patch de get_client functie om onze mock terug te geven
     with patch("mcp_server_grist.tools.access.get_client", return_value=mock_grist_client):
         result = await modify_organization_access("org1", "user@example.com", "editors", mock_ctx)
     
-    # Vérifications
+    # Verificaties
     assert result["success"] is True
-    assert "avec succès" in result["message"]
+    assert "succesvol" in result["message"]
     
-    # Vérifier que la méthode a été appelée avec les bons paramètres
+    # Verifieer dat de methode is aangeroepen met de juiste parameters
     mock_grist_client.modify_org_access.assert_called_once()
     args, kwargs = mock_grist_client.modify_org_access.call_args
     assert args[0] == "org1"
@@ -66,23 +66,23 @@ async def test_modify_organization_access(mock_grist_client, mock_ctx):
 
 @pytest.mark.asyncio
 async def test_modify_organization_access_invalid_level(mock_grist_client, mock_ctx):
-    """Teste l'outil modify_organization_access avec un niveau d'accès invalide."""
-    # Patch la fonction get_client pour geeft terugner notre mock
+    """Test de modify_organization_access tool met een ongeldig toegangsniveau."""
+    # Patch de get_client functie om onze mock terug te geven
     with patch("mcp_server_grist.tools.access.get_client", return_value=mock_grist_client):
         result = await modify_organization_access("org1", "user@example.com", "invalid", mock_ctx)
     
-    # Vérifications
+    # Verificaties
     assert result["success"] is False
-    assert "invalide" in result["message"]
+    assert "ongeldig" in result["message"]
     
-    # Vérifier que la méthode n'a pas été appelée
+    # Verifieer dat de methode niet is aangeroepen
     mock_grist_client.modify_org_access.assert_not_called()
 
 
 @pytest.mark.asyncio
 async def test_list_document_access(mock_grist_client, mock_ctx):
-    """Teste l'outil list_document_access."""
-    # Configuration du mock
+    """Test de list_document_access tool."""
+    # Mockconfiguratie
     mock_access_info = {
         "users": {
             "user1@example.com": "owners",
@@ -91,14 +91,14 @@ async def test_list_document_access(mock_grist_client, mock_ctx):
     }
     mock_grist_client.list_doc_access.return_value = mock_access_info
     
-    # Patch la fonction get_client pour geeft terugner notre mock
+    # Patch de get_client functie om onze mock terug te geven
     with patch("mcp_server_grist.tools.access.get_client", return_value=mock_grist_client):
         result = await list_document_access("doc1", mock_ctx)
     
-    # Vérifications
+    # Verificaties
     assert result["success"] is True
-    assert "récupérés avec succès" in result["message"]
+    assert "succesvol opgehaald" in result["message"]
     assert result["access"] == mock_access_info
     
-    # Vérifier que la méthode a été appelée avec le bon paramètre
+    # Verifieer dat de methode is aangeroepen met de juiste parameter
     mock_grist_client.list_doc_access.assert_called_once_with("doc1")

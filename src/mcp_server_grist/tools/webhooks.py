@@ -1,8 +1,8 @@
 """
-Outils de gestion des webhooks pour l'API Grist.
+Webhookbeheertools voor de Grist API.
 
-Ce module contient des outils MCP pour gérer les webhooks
-dans les documents Grist: liste, création, modification, suppression.
+Deze module bevat MCP-tools om webhooks te beheren
+in Grist-documenten: weergave, creatie, wijziging, verwijdering.
 """
 
 import logging
@@ -10,16 +10,16 @@ from typing import Any, Dict, List, Optional, Union
 
 from ..client import get_client
 
-# Configurer le logger
+# Configureer de logger
 logger = logging.getLogger("grist_mcp_server")
 
 
 def register_webhook_tools(mcp_server):
     """
-    Enregistre tous les outils de gestion des webhooks sur le serveur MCP.
+    Registreert alle webhookbeheertools op de MCP-server.
     
     Args:
-        mcp_server: L'instance du serveur MCP sur laquelle enregistrer les outils.
+        mcp_server: Het exemplaar van de MCP-server waarop de tools moeten worden geregistreerd.
     """
     mcp_server.tool()(list_webhooks)
     mcp_server.tool()(create_webhook)
@@ -30,16 +30,16 @@ def register_webhook_tools(mcp_server):
 
 async def list_webhooks(doc_id: str, ctx=None) -> Dict[str, Any]:
     """
-    Liste les webhooks d'un document Grist.
+    Geeft een lijst met webhooks van een Grist-document.
     
-    Prérequis:
-        - list_documents: Pour obtenir un doc_id valide
+    Vereisten:
+        - list_documents: Om een geldige doc_id te verkrijgen
     
     Args:
-        doc_id: L'ID du document
+        doc_id: De ID van het document
         
     Returns:
-        Dict avec statut, message et liste des webhooks
+        Dict met status, bericht en lijst met webhooks
     """
     logger.info(f"Tool called: list_webhooks with doc_id: {doc_id}")
     
@@ -48,7 +48,7 @@ async def list_webhooks(doc_id: str, ctx=None) -> Dict[str, Any]:
         if not client:
             return {
                 "success": False,
-                "message": "Client Grist non configuré",
+                "message": "Grist-client niet geconfigureerd",
                 "webhooks": []
             }
         
@@ -56,14 +56,14 @@ async def list_webhooks(doc_id: str, ctx=None) -> Dict[str, Any]:
         
         return {
             "success": True,
-            "message": f"{len(webhooks)} webhooks trouvés dans le document {doc_id}",
+            "message": f"{len(webhooks)} webhooks gevonden in document {doc_id}",
             "webhooks": webhooks
         }
     except Exception as e:
         logger.error(f"Error listing webhooks: {e}")
         return {
             "success": False,
-            "message": f"Erreur lors van de récupération des webhooks pour le document {doc_id}: {str(e)}",
+            "message": f"Fout bij het ophalen van webhooks voor document {doc_id}: {str(e)}",
             "webhooks": []
         }
 
@@ -77,22 +77,22 @@ async def create_webhook(
     ctx=None
 ) -> Dict[str, Any]:
     """
-    Crée un webhook pour un document Grist.
+    Maakt een webhook voor een Grist-document.
     
-    Prérequis:
-        - list_documents: Pour obtenir un doc_id valide
-        - list_tables: Pour obtenir un table_id valide (si spécifié)
+    Vereisten:
+        - list_documents: Om een geldige doc_id te verkrijgen
+        - list_tables: Om een geldige table_id te verkrijgen (indien opgegeven)
     
     Args:
-        doc_id: L'ID du document
-        url: URL du webhook (où les notifications seront envoyées)
-        table_id: ID van de table à surveiller (optionnel, tous si non spécifié)
-        event_types: Types d'événements à surveiller (optionnel, tous si non spécifié)
-                    Valeurs possibles: ["add", "update", "delete"]
-        memo: Note descriptive pour le webhook (optionnel)
+        doc_id: De ID van het document
+        url: URL van de webhook (waar meldingen worden verzonden)
+        table_id: ID van de tabel om te bewaken (optioneel, alles indien niet opgegeven)
+        event_types: Types van te bewaken gebeurtenissen (optioneel, alles indien niet opgegeven)
+                    Mogelijke waarden: ["add", "update", "delete"]
+        memo: Beschrijvende notitie voor de webhook (optioneel)
         
     Returns:
-        Dict avec statut, message et ID du webhook créé
+        Dict met status, bericht en ID van de gemaakte webhook
     """
     logger.info(f"Tool called: create_webhook with doc_id: {doc_id}, url: {url}")
     
@@ -101,20 +101,20 @@ async def create_webhook(
         if not client:
             return {
                 "success": False,
-                "message": "Client Grist non configuré"
+                "message": "Grist-client niet geconfigureerd"
             }
         
-        # Valider les types d'événements
+        # Valideer de gebeurtenistypen
         valid_event_types = ["add", "update", "delete"]
         if event_types:
             for event_type in event_types:
                 if event_type not in valid_event_types:
                     return {
                         "success": False,
-                        "message": f"Type d'événement invalide: {event_type}. Doit être parmi: {valid_event_types}"
+                        "message": f"Ongeldig gebeurtenistype: {event_type}. Moet zijn: {valid_event_types}"
                     }
         
-        # Préparer les gegevens du webhook
+        # Bereid de webhookgegevens voor
         webhook_data = {
             "url": url
         }
@@ -128,27 +128,27 @@ async def create_webhook(
         if memo:
             webhook_data["memo"] = memo
         
-        # Créer le webhook
+        # Maak de webhook
         result = await client.create_webhooks(doc_id, [webhook_data])
         
         if result and len(result) > 0:
             webhook_id = result[0].get("id")
             return {
                 "success": True,
-                "message": f"Webhook créé avec succès pour l'URL {url}",
+                "message": f"Webhook succesvol gemaakt voor URL {url}",
                 "webhook_id": webhook_id,
                 "webhook": result[0]
             }
         else:
             return {
                 "success": False,
-                "message": "Aucun webhook n'a été créé"
+                "message": "Geen webhook is gemaakt"
             }
     except Exception as e:
         logger.error(f"Error creating webhook: {e}")
         return {
             "success": False,
-            "message": f"Erreur lors van de création du webhook: {str(e)}"
+            "message": f"Fout bij het maken van webhook: {str(e)}"
         }
 
 
@@ -163,22 +163,22 @@ async def modify_webhook(
     ctx=None
 ) -> Dict[str, Any]:
     """
-    Modifie un webhook existant.
+    Wijzigt een bestaande webhook.
     
-    Prérequis:
-        - list_webhooks: Pour obtenir un webhook_id valide
+    Vereisten:
+        - list_webhooks: Om een geldige webhook_id te verkrijgen
     
     Args:
-        doc_id: L'ID du document
-        webhook_id: L'ID du webhook à modifier
-        url: Nouvelle URL du webhook (optionnel)
-        table_id: Nouvel ID de table à surveiller (optionnel)
-        event_types: Nouveaux types d'événements à surveiller (optionnel)
-        memo: Nouvelle note descriptive (optionnel)
-        active: État d'activation du webhook (optionnel)
+        doc_id: De ID van het document
+        webhook_id: De ID van de webhook om te wijzigen
+        url: Nieuwe URL van de webhook (optioneel)
+        table_id: Nieuwe ID van de tabel om te bewaken (optioneel)
+        event_types: Nieuwe typen van te bewaken gebeurtenissen (optioneel)
+        memo: Nieuwe beschrijvende notitie (optioneel)
+        active: Activeringstoestand van de webhook (optioneel)
         
     Returns:
-        Dict avec statut et message van deopération
+        Dict met status en bericht van de bewerking
     """
     logger.info(f"Tool called: modify_webhook with doc_id: {doc_id}, webhook_id: {webhook_id}")
     
@@ -187,20 +187,20 @@ async def modify_webhook(
         if not client:
             return {
                 "success": False,
-                "message": "Client Grist non configuré"
+                "message": "Grist-client niet geconfigureerd"
             }
         
-        # Valider les types d'événements
+        # Valideer de gebeurtenistypen
         valid_event_types = ["add", "update", "delete"]
         if event_types:
             for event_type in event_types:
                 if event_type not in valid_event_types:
                     return {
                         "success": False,
-                        "message": f"Type d'événement invalide: {event_type}. Doit être parmi: {valid_event_types}"
+                        "message": f"Ongeldig gebeurtenistype: {event_type}. Moet zijn: {valid_event_types}"
                     }
         
-        # Préparer les gegevens de modification
+        # Bereid wijzigingsgegevens voor
         webhook_data = {}
         
         if url is not None:
@@ -221,21 +221,21 @@ async def modify_webhook(
         if not webhook_data:
             return {
                 "success": False,
-                "message": "Aucune donnée de modification fournie"
+                "message": "Geen wijzigingsgegevens opgegeven"
             }
         
-        # Modifier le webhook
+        # Wijzig de webhook
         await client.modify_webhook(doc_id, webhook_id, webhook_data)
         
         return {
             "success": True,
-            "message": f"Webhook {webhook_id} modifié avec succès"
+            "message": f"Webhook {webhook_id} succesvol gewijzigd"
         }
     except Exception as e:
         logger.error(f"Error modifying webhook: {e}")
         return {
             "success": False,
-            "message": f"Erreur lors van de modification du webhook: {str(e)}"
+            "message": f"Fout bij het wijzigen van webhook: {str(e)}"
         }
 
 
@@ -245,17 +245,17 @@ async def delete_webhook(
     ctx=None
 ) -> Dict[str, Any]:
     """
-    Supprime un webhook.
+    Verwijdert een webhook.
     
-    Prérequis:
-        - list_webhooks: Pour obtenir un webhook_id valide
+    Vereisten:
+        - list_webhooks: Om een geldige webhook_id te verkrijgen
     
     Args:
-        doc_id: L'ID du document
-        webhook_id: L'ID du webhook à supprimer
+        doc_id: De ID van het document
+        webhook_id: De ID van de webhook om te verwijderen
         
     Returns:
-        Dict avec statut et message van deopération
+        Dict met status en bericht van de bewerking
     """
     logger.info(f"Tool called: delete_webhook with doc_id: {doc_id}, webhook_id: {webhook_id}")
     
@@ -264,20 +264,20 @@ async def delete_webhook(
         if not client:
             return {
                 "success": False,
-                "message": "Client Grist non configuré"
+                "message": "Grist-client niet geconfigureerd"
             }
         
         result = await client.delete_webhook(doc_id, webhook_id)
         
         return {
             "success": True,
-            "message": f"Webhook {webhook_id} supprimé avec succès"
+            "message": f"Webhook {webhook_id} succesvol verwijderd"
         }
     except Exception as e:
         logger.error(f"Error deleting webhook: {e}")
         return {
             "success": False,
-            "message": f"Erreur lors van de suppression du webhook: {str(e)}"
+            "message": f"Fout bij het verwijderen van webhook: {str(e)}"
         }
 
 
@@ -286,15 +286,15 @@ async def clear_webhook_queue(
     ctx=None
 ) -> Dict[str, Any]:
     """
-    Vivan de file d'attente des webhooks pour un document.
+    Wist de webhookwachtrij voor een document.
     
-    Utile en cas d'accumulation de notifications non envoyées.
+    Handig in geval van ophoping van niet-verzonden meldingen.
     
     Args:
-        doc_id: L'ID du document
+        doc_id: De ID van het document
         
     Returns:
-        Dict avec statut et message van deopération
+        Dict met status en bericht van de bewerking
     """
     logger.info(f"Tool called: clear_webhook_queue with doc_id: {doc_id}")
     
@@ -303,18 +303,18 @@ async def clear_webhook_queue(
         if not client:
             return {
                 "success": False,
-                "message": "Client Grist non configuré"
+                "message": "Grist-client niet geconfigureerd"
             }
         
         await client.clear_webhook_queue(doc_id)
         
         return {
             "success": True,
-            "message": f"File d'attente des webhooks vidée avec succès pour le document {doc_id}"
+            "message": f"Webhookwachtrij succesvol gewist voor document {doc_id}"
         }
     except Exception as e:
         logger.error(f"Error clearing webhook queue: {e}")
         return {
             "success": False,
-            "message": f"Erreur lors du vidage van de file d'attente des webhooks: {str(e)}"
+            "message": f"Fout bij het wissen van webhookwachtrij: {str(e)}"
         }

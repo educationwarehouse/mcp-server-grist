@@ -1,7 +1,7 @@
 """
-Tests pour le client Grist.
+Tests voor de Grist-client.
 
-Ce module teste les fonctionnalités du client Grist pour l'API.
+Deze module test de functionaliteiten van de Grist-client voor de API.
 """
 
 import json
@@ -17,20 +17,20 @@ from mcp_server_grist.client import GristClient, get_client, mask_api_key
 
 @pytest.mark.asyncio
 async def test_mask_api_key():
-    """Teste la fonction de masquage des clés API."""
-    # Clé longue
+    """Test de API-sleutelmaskeringsfunctie."""
+    # Lange sleutel
     assert mask_api_key("abcdefghijklmnop") == "abcde...lmnop"
     
-    # Clé courte
+    # Korte sleutel
     assert mask_api_key("abcde") == "[SET]"
     
-    # Clé vide
+    # Lege sleutel
     assert mask_api_key("") == "[SET]"
 
 
 @pytest.mark.asyncio
 async def test_client_initialization(mock_env_vars):
-    """Teste l'initialisation du client Grist."""
+    """Test de initialisatie van de Grist-client."""
     client = GristClient(api_key="test_key", api_url="https://test.com/api")
     
     assert client.api_key == "test_key"
@@ -41,7 +41,7 @@ async def test_client_initialization(mock_env_vars):
 
 @pytest.mark.asyncio
 async def test_get_client(mock_env_vars):
-    """Teste la fonction get_client."""
+    """Test de get_client functie."""
     client = get_client()
     
     assert client.api_key == "test_api_key"
@@ -50,13 +50,13 @@ async def test_get_client(mock_env_vars):
 
 @pytest.mark.asyncio
 async def test_get_client_missing_api_key(monkeypatch):
-    """Teste get_client sans clé API."""
-    # Supprimer toutes les variables d'environnement liées à Grist
+    """Test get_client zonder API-sleutel."""
+    # Verwijder alle Grist-gerelateerde omgevingsvariabelen
     monkeypatch.delenv("GRIST_API_KEY", raising=False)
     monkeypatch.delenv("GRIST_API_URL", raising=False)
     monkeypatch.delenv("GRIST_API_HOST", raising=False)
     
-    # Patch la fonction load_dotenv pour qu'elle ne charge pas le fichier .env
+    # Patch de load_dotenv functie zodat deze het .env bestand niet laadt
     with patch("mcp_server_grist.client.load_dotenv", return_value=None):
         with pytest.raises(ValueError, match="GRIST_API_KEY environment variable is not set"):
             get_client()
@@ -64,7 +64,7 @@ async def test_get_client_missing_api_key(monkeypatch):
 
 @pytest.mark.asyncio
 async def test_request_success():
-    """Teste la méthode _request avec succès."""
+    """Test de _request methode met succes."""
     client = GristClient(api_key="test_key", api_url="https://test.com/api")
     
     mock_response = MagicMock()
@@ -84,39 +84,39 @@ async def test_request_success():
 
 @pytest.mark.asyncio
 async def test_request_error_handling():
-    """Teste que la méthode _request gère correctement les fouts."""
+    """Test dat de _request methode fouten correct behandelt."""
     client = GristClient(api_key="test_key", api_url="https://test.com/api")
     
-    # Mock du client HTTP qui lève une uitzondering
+    # Mock van de HTTP-client die een uitzondering opwerpt
     mock_client = AsyncMock()
     mock_client.request.side_effect = Exception("Test error")
     
-    # Patch AsyncClient pour geeft terugner notre mock
+    # Patch AsyncClient om onze mock terug te geven
     with patch("httpx.AsyncClient", return_value=AsyncMock(
         __aenter__=AsyncMock(return_value=mock_client),
         __aexit__=AsyncMock()
     )):
-        # Le client doit gérer l'uitzondering
+        # De client moet de uitzondering afhandelen
         try:
             await client._request("GET", "/test")
-            assert False, "L'uitzondering n'a pas été levée"
+            assert False, "De uitzondering is niet opgeworpen"
         except ValueError as e:
-            # Vérifie que l'fout est bien convertie en ValueError
+            # Verifieer dat de fout correct is omgezet naar ValueError
             assert "Test error" in str(e)
 
 
 @pytest.mark.asyncio
 async def test_list_orgs():
-    """Teste la méthode list_orgs."""
+    """Test de list_orgs methode."""
     client = GristClient(api_key="test_key", api_url="https://test.com/api")
     
-    # Mock van de réponse
+    # Mock van het antwoord
     mock_orgs_data = [
         {"id": "org1", "name": "Org 1"},
         {"id": "org2", "name": "Org 2"}
     ]
     
-    # Patch la méthode _request
+    # Patch de _request methode
     with patch.object(client, "_request", AsyncMock(return_value=mock_orgs_data)):
         orgs = await client.list_orgs()
         
@@ -129,16 +129,16 @@ async def test_list_orgs():
 
 @pytest.mark.asyncio
 async def test_list_workspaces():
-    """Teste la méthode list_workspaces."""
+    """Test de list_workspaces methode."""
     client = GristClient(api_key="test_key", api_url="https://test.com/api")
     
-    # Mock van de réponse
+    # Mock van het antwoord
     mock_workspaces_data = [
         {"id": 1, "name": "Workspace 1"},
         {"id": 2, "name": "Workspace 2"}
     ]
     
-    # Patch la méthode _request
+    # Patch de _request methode
     with patch.object(client, "_request", AsyncMock(return_value=mock_workspaces_data)):
         workspaces = await client.list_workspaces("org1")
         
@@ -151,16 +151,16 @@ async def test_list_workspaces():
 
 @pytest.mark.asyncio
 async def test_add_records():
-    """Teste la méthode add_records."""
+    """Test de add_records methode."""
     client = GristClient(api_key="test_key", api_url="https://test.com/api")
     
-    # Données d'entrée
+    # Invoergegevens
     records = [
         {"name": "Test 1", "value": 100},
         {"name": "Test 2", "value": 200}
     ]
     
-    # Mock van de réponse
+    # Mock van het antwoord
     mock_response = {
         "records": [
             {"id": 1, "fields": {"name": "Test 1", "value": 100}},
@@ -168,7 +168,7 @@ async def test_add_records():
         ]
     }
     
-    # Patch la méthode _request
+    # Patch de _request methode
     with patch.object(client, "_request", AsyncMock(return_value=mock_response)):
         record_ids = await client.add_records("doc1", "table1", records)
         

@@ -1,10 +1,10 @@
 """
-Tests d'intégration pour le MCP Server Grist.
+Integratietests voor de MCP Server Grist.
 
-Ces tests nécessitent une instance Grist réelle et une clé API valide.
-Pour exécuter ces tests, vous devez définir la variable d'environnement GRIST_API_KEY.
+Deze tests vereisen een echte Grist-instantie en een geldige API-sleutel.
+Om deze tests uit te voeren, moet u de omgevingsvariabele GRIST_API_KEY instellen.
 
-Note: Ces tests sont marqués comme "optionnels" car ils nécessitent une configuration externe.
+Opmerking: Deze tests zijn gemarkeerd als "optioneel" omdat zij externe configuratie vereisen.
 """
 import os
 import unittest
@@ -13,7 +13,7 @@ import json
 import pytest
 import asyncio
 
-# Ajouter le répertoire parent au chemin pour importer les modules
+# Voeg de bovenliggende directory toe aan het pad om modules te importeren
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from grist_mcp_server import (
@@ -31,147 +31,147 @@ from grist_mcp_server import (
 from fastmcp import Context
 
 class TestIntegration(unittest.TestCase):
-    """Tests d'intégration pour le MCP Server Grist."""
+    """Integratietests voor de MCP Server Grist."""
     
     @classmethod
     def setUpClass(cls):
-        """Configuration avant tous les tests."""
-        # Vérifier si les variables d'environnement nécessaires sont définies
+        """Configuratie voordat alle tests worden uitgevoerd."""
+        # Controleer of de benodigde omgevingsvariabelen zijn ingesteld
         cls.api_key = os.environ.get("GRIST_API_KEY")
         cls.api_url = os.environ.get("GRIST_API_HOST", "https://docs.getgrist.com/api")
         
-        # Si la clé API n'est pas définie, marquer tous les tests comme ignorés
+        # Indien de API-sleutel niet is ingesteld, alle tests markeren als genegeerd
         if not cls.api_key:
-            pytest.skip("GRIST_API_KEY non définie. Tests d'intégration ignorés.", allow_module_level=True)
+            pytest.skip("GRIST_API_KEY niet ingesteld. Integratietests genegeerd.", allow_module_level=True)
         
-        # Créer une instance du client Grist
+        # Maak een exemplaar van de Grist-client
         cls.client = GristClient(cls.api_key, cls.api_url)
         
-        # Créer un contexte MCP simulé
+        # Maak een gesimuleerde MCP-context
         cls.ctx = Context()
         cls.ctx.set_value("grist_client", cls.client)
         
-        # Variables pour stocker les IDs voor de tests
+        # Variabelen om de ID's op te slaan voor de tests
         cls.test_data = {}
     
     async def test_01_list_organizations(self):
-        """Teste l'outil list_organizations avec une API réelle."""
-        # Exécuter l'outil
+        """Test de list_organizations tool met een echte API."""
+        # Voer de tool uit
         result = await list_organizations(self.ctx)
         
-        # Vérifications
+        # Verificaties
         self.assertEqual(result["success"], True)
         self.assertIsInstance(result["organizations"], list)
         
-        # Si des organisations existent, stocker le premier ID voor de tests suivants
+        # Indien organisaties bestaan, sla het eerste ID op voor de volgende tests
         if result["organizations"]:
             self.__class__.test_data["org_id"] = result["organizations"][0]["id"]
-            print(f"Organisation ID voor de tests: {self.__class__.test_data['org_id']}")
+            print(f"Organisatie-ID voor de tests: {self.__class__.test_data['org_id']}")
     
     async def test_02_list_workspaces(self):
-        """Teste l'outil list_workspaces avec une API réelle."""
-        # Vérifier si un org_id a été trouvé dans le test précédent
+        """Test de list_workspaces tool met een echte API."""
+        # Controleer of een org_id in de vorige test is gevonden
         if "org_id" not in self.__class__.test_data:
-            self.skipTest("Aucune organisation trouvée pour le test")
+            self.skipTest("Geen organisatie gevonden voor de test")
         
-        # Exécuter l'outil
+        # Voer de tool uit
         result = await list_workspaces(self.__class__.test_data["org_id"], self.ctx)
         
-        # Vérifications
+        # Verificaties
         self.assertEqual(result["success"], True)
         self.assertIsInstance(result["workspaces"], list)
         
-        # Si des workspaces existent, stocker le premier ID voor de tests suivants
+        # Indien werkruimten bestaan, sla het eerste ID op voor de volgende tests
         if result["workspaces"]:
             self.__class__.test_data["workspace_id"] = result["workspaces"][0]["id"]
-            print(f"Workspace ID voor de tests: {self.__class__.test_data['workspace_id']}")
+            print(f"Werkruimte-ID voor de tests: {self.__class__.test_data['workspace_id']}")
     
     async def test_03_list_documents(self):
-        """Teste l'outil list_documents avec une API réelle."""
-        # Vérifier si un workspace_id a été trouvé dans le test précédent
+        """Test de list_documents tool met een echte API."""
+        # Controleer of een workspace_id in de vorige test is gevonden
         if "workspace_id" not in self.__class__.test_data:
-            self.skipTest("Aucun workspace trouvé pour le test")
+            self.skipTest("Geen werkruimte gevonden voor de test")
         
-        # Exécuter l'outil
+        # Voer de tool uit
         result = await list_documents(self.__class__.test_data["workspace_id"], self.ctx)
         
-        # Vérifications
+        # Verificaties
         self.assertEqual(result["success"], True)
         self.assertIsInstance(result["documents"], list)
         
-        # Si des documents existent, stocker le premier ID voor de tests suivants
+        # Indien documenten bestaan, sla het eerste ID op voor de volgende tests
         if result["documents"]:
             self.__class__.test_data["doc_id"] = result["documents"][0]["id"]
-            print(f"Document ID voor de tests: {self.__class__.test_data['doc_id']}")
+            print(f"Document-ID voor de tests: {self.__class__.test_data['doc_id']}")
     
     async def test_04_list_tables(self):
-        """Teste l'outil list_tables avec une API réelle."""
-        # Vérifier si un doc_id a été trouvé dans le test précédent
+        """Test de list_tables tool met een echte API."""
+        # Controleer of een doc_id in de vorige test is gevonden
         if "doc_id" not in self.__class__.test_data:
-            self.skipTest("Aucun document trouvé pour le test")
+            self.skipTest("Geen document gevonden voor de test")
         
-        # Exécuter l'outil
+        # Voer de tool uit
         result = await list_tables(self.__class__.test_data["doc_id"], self.ctx)
         
-        # Vérifications
+        # Verificaties
         self.assertEqual(result["success"], True)
         self.assertIsInstance(result["tables"], list)
         
-        # Si des tables existent, stocker le premier ID voor de tests suivants
+        # Indien tabellen bestaan, sla het eerste ID op voor de volgende tests
         if result["tables"]:
             self.__class__.test_data["table_id"] = result["tables"][0]["id"]
-            print(f"Table ID voor de tests: {self.__class__.test_data['table_id']}")
+            print(f"Tabel-ID voor de tests: {self.__class__.test_data['table_id']}")
     
     async def test_05_list_columns(self):
-        """Teste l'outil list_columns avec une API réelle."""
-        # Vérifier si les IDs nécessaires ont été trouvés dans les tests précédents
+        """Test de list_columns tool met een echte API."""
+        # Controleer of de benodigde ID's in de vorige tests zijn gevonden
         if "doc_id" not in self.__class__.test_data or "table_id" not in self.__class__.test_data:
-            self.skipTest("Aucun document ou table trouvé pour le test")
+            self.skipTest("Geen document of tabel gevonden voor de test")
         
-        # Exécuter l'outil
+        # Voer de tool uit
         result = await list_columns(
             self.__class__.test_data["doc_id"],
             self.__class__.test_data["table_id"],
             self.ctx
         )
         
-        # Vérifications
+        # Verificaties
         self.assertEqual(result["success"], True)
         self.assertIsInstance(result["columns"], list)
         
-        # Stocker les colonnes voor de tests suivants
+        # Sla de kolommen op voor de volgende tests
         if result["columns"]:
             self.__class__.test_data["columns"] = result["columns"]
-            print(f"Colonnes trouvées: {len(self.__class__.test_data['columns'])}")
+            print(f"Kolommen gevonden: {len(self.__class__.test_data['columns'])}")
 
-    # Note: Les tests suivants pour add/update/delete sont commentés car ils modifieraient les gegevens
-    # Ils devraient être exécutés uniquement dans un environnement de test dédié
+    # Opmerking: De volgende tests voor add/update/delete zijn opgemerkt omdat zij de gegevens zouden wijzigen
+    # Zij moeten alleen in een speciale testomgeving worden uitgevoerd
     
     """
     async def test_06_add_records(self):
-        #Teste l outil add_grist_records avec une API réelle.
-        # Vérifier si les IDs nécessaires ont été trouvés dans les tests précédents
+        # Test de add_grist_records tool met een echte API.
+        # Controleer of de benodigde ID's in de vorige tests zijn gevonden
         if ("doc_id" not in self.__class__.test_data or 
             "table_id" not in self.__class__.test_data or
             "columns" not in self.__class__.test_data):
-            self.skipTest("Informations nécessaires non trouvées pour le test")
+            self.skipTest("Benodigde informatie niet gevonden voor de test")
         
-        # Créer un enregistrement de test basé sur les colonnes disponibles
+        # Maak een testrij op basis van de beschikbare kolommen
         test_record = {}
         for column in self.__class__.test_data["columns"]:
             col_id = column["id"]
             col_type = column.get("fields", {}).get("type", "Text")
             
-            # Remplir avec des valeurs de test selon le type
+            # Vul met testwaarden op basis van het type
             if col_type == "Text":
                 test_record[col_id] = "Test Value"
             elif col_type == "Numeric" or col_type == "Int":
                 test_record[col_id] = 42
             elif col_type == "Bool":
                 test_record[col_id] = True
-            # Ignorer les autres types pour simplifier le test
+            # Negeer andere typen om de test te vereenvoudigen
         
-        # Exécuter l'outil
+        # Voer de tool uit
         result = await add_grist_records(
             self.__class__.test_data["doc_id"],
             self.__class__.test_data["table_id"],
@@ -179,37 +179,37 @@ class TestIntegration(unittest.TestCase):
             self.ctx
         )
         
-        # Vérifications
+        # Verificaties
         self.assertEqual(result["success"], True)
         self.assertIsInstance(result["record_ids"], list)
         
-        # Stocker l'ID van deenregistrement voor de tests suivants
+        # Sla de ID van de rij op voor de volgende tests
         if result["record_ids"]:
             self.__class__.test_data["record_id"] = result["record_ids"][0]
-            print(f"Record ID créé: {self.__class__.test_data['record_id']}")
+            print(f"Rij-ID gemaakt: {self.__class__.test_data['record_id']}")
     """
 
 def run_test(test_name):
-    """Exécute un test spécifique de manière asynchrone."""
+    """Voert een specifieke test asynchroon uit."""
     test = TestIntegration(test_name)
     loop = asyncio.get_event_loop()
     loop.run_until_complete(getattr(test, test_name)())
 
 if __name__ == '__main__':
-    # Exécuter les tests en séquence dans le bon ordre
+    # Voer de tests achtereenvolgens uit in de juiste volgorde
     tests = [
         'test_01_list_organizations',
         'test_02_list_workspaces',
         'test_03_list_documents',
         'test_04_list_tables',
         'test_05_list_columns',
-        # 'test_06_add_records',  # Commenté pour éviter de modifier les gegevens
+        # 'test_06_add_records',  # Opgemerkt om wijziging van gegevens te voorkomen
     ]
     
     for test in tests:
-        print(f"\nExécution du test: {test}")
+        print(f"\nTest wordt uitgevoerd: {test}")
         try:
             run_test(test)
-            print("✅ Test réussi")
+            print("✅ Test succesvol")
         except Exception as e:
-            print(f"❌ Test échoué: {str(e)}")
+            print(f"❌ Test mislukt: {str(e)}")

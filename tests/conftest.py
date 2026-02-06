@@ -1,7 +1,7 @@
 """
-Configuration voor de tests pytest.
+Configuratie voor de pytest-tests.
 
-Ce fichier contient les fixtures et configurations communes pour tous les tests.
+Dit bestand bevat de fixtures en algemene configuraties voor alle tests.
 """
 
 import os
@@ -13,14 +13,14 @@ from mcp_server_grist.client import GristClient
 
 @pytest.fixture
 def mock_env_vars(monkeypatch):
-    """Configure les variables d'environnement voor de tests."""
+    """Configureert de omgevingsvariabelen voor de tests."""
     monkeypatch.setenv("GRIST_API_KEY", "test_api_key")
     monkeypatch.setenv("GRIST_API_HOST", "https://test-api.getgrist.com/api")
 
 
 @pytest.fixture
 def mock_grist_client():
-    """Crée un mock du client Grist voor de tests."""
+    """Maakt een mock van de Grist-client voor de tests."""
     client = AsyncMock(spec=GristClient)
     client.api_key = "test_api_key"
     client.api_url = "https://test-api.getgrist.com/api"
@@ -34,6 +34,6 @@ def mock_grist_client():
 
 @pytest.fixture
 def mock_ctx():
-    """Crée un mock du contexte MCP voor de tests."""
+    """Maakt een mock van de MCP-context voor de tests."""
     ctx = AsyncMock()
     return ctx

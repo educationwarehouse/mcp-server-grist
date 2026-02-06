@@ -1,8 +1,8 @@
 """
-Outils de gestion des pièces jointes pour l'API Grist.
+Bijlagebeheertools voor de Grist API.
 
-Ce module contient des outils MCP pour gérer les pièces jointes
-dans les documents Grist: liste, téléchargement, téléversement.
+Deze module bevat MCP-tools om bijlagen te beheren
+in Grist-documenten: weergave, downloaden, uploaden.
 """
 
 import logging
@@ -10,16 +10,16 @@ from typing import Any, Dict, List, Optional, Union
 
 from ..client import get_client
 
-# Configurer le logger
+# Configureer de logger
 logger = logging.getLogger("grist_mcp_server")
 
 
 def register_attachment_tools(mcp_server):
     """
-    Enregistre tous les outils de gestion des pièces jointes sur le serveur MCP.
+    Registreert alle bijlagebeheertools op de MCP-server.
     
     Args:
-        mcp_server: L'instance du serveur MCP sur laquelle enregistrer les outils.
+        mcp_server: Het exemplaar van de MCP-server waarop de tools moeten worden geregistreerd.
     """
     mcp_server.tool()(list_attachments)
     mcp_server.tool()(get_attachment_info)
@@ -34,18 +34,18 @@ async def list_attachments(
     ctx=None
 ) -> Dict[str, Any]:
     """
-    Liste les pièces jointes d'un document Grist.
+    Geeft een lijst met bijlagen van een Grist-document.
     
-    Prérequis:
-        - list_documents: Pour obtenir un doc_id valide
+    Vereisten:
+        - list_documents: Om een geldige doc_id te verkrijgen
     
     Args:
-        doc_id: L'ID du document
-        sort: Colonne de tri (optionnel)
-        limit: Nombre maximum de résultats (optionnel)
+        doc_id: De ID van het document
+        sort: Sorteerkolom (optioneel)
+        limit: Maximaal aantal resultaten (optioneel)
         
     Returns:
-        Dict avec statut, message et liste des pièces jointes
+        Dict met status, bericht en lijst met bijlagen
     """
     logger.info(f"Tool called: list_attachments with doc_id: {doc_id}")
     
@@ -54,7 +54,7 @@ async def list_attachments(
         if not client:
             return {
                 "success": False,
-                "message": "Client Grist non configuré",
+                "message": "Grist-client niet geconfigureerd",
                 "attachments": []
             }
         
@@ -62,14 +62,14 @@ async def list_attachments(
         
         return {
             "success": True,
-            "message": f"{len(attachments)} pièces jointes trouvées dans le document {doc_id}",
+            "message": f"{len(attachments)} bijlagen gevonden in document {doc_id}",
             "attachments": attachments
         }
     except Exception as e:
         logger.error(f"Error listing attachments: {e}")
         return {
             "success": False,
-            "message": f"Erreur lors van de récupération des pièces jointes pour le document {doc_id}: {str(e)}",
+            "message": f"Fout bij het ophalen van bijlagen voor document {doc_id}: {str(e)}",
             "attachments": []
         }
 
@@ -80,17 +80,17 @@ async def get_attachment_info(
     ctx=None
 ) -> Dict[str, Any]:
     """
-    Obtient les métagegevens d'une pièce jointe.
+    Haalt de metadata van een bijlage op.
     
-    Prérequis:
-        - list_attachments: Pour obtenir un attachment_id valide
+    Vereisten:
+        - list_attachments: Om een geldige attachment_id te verkrijgen
     
     Args:
-        doc_id: L'ID du document
-        attachment_id: L'ID van de pièce jointe
+        doc_id: De ID van het document
+        attachment_id: De ID van de bijlage
         
     Returns:
-        Dict avec statut, message et métagegevens van de pièce jointe
+        Dict met status, bericht en metadata van de bijlage
     """
     logger.info(f"Tool called: get_attachment_info with doc_id: {doc_id}, attachment_id: {attachment_id}")
     
@@ -99,21 +99,21 @@ async def get_attachment_info(
         if not client:
             return {
                 "success": False,
-                "message": "Client Grist non configuré"
+                "message": "Grist-client niet geconfigureerd"
             }
         
         attachment_info = await client.get_attachment_metadata(doc_id, attachment_id)
         
         return {
             "success": True,
-            "message": f"Métagegevens van de pièce jointe {attachment_id} récupérées avec succès",
+            "message": f"Metadata van bijlage {attachment_id} succesvol opgehaald",
             "attachment": attachment_info
         }
     except Exception as e:
         logger.error(f"Error getting attachment info: {e}")
         return {
             "success": False,
-            "message": f"Erreur lors van de récupération des métagegevens van de pièce jointe: {str(e)}"
+            "message": f"Fout bij het ophalen van bijlagemetadata: {str(e)}"
         }
 
 
@@ -123,18 +123,18 @@ async def download_attachment(
     ctx=None
 ) -> Dict[str, Any]:
     """
-    Télécharge le contenu d'une pièce jointe.
+    Downloadt de inhoud van een bijlage.
     
-    Prérequis:
-        - list_attachments: Pour obtenir un attachment_id valide
-        - get_attachment_info: Pour obtenir les métagegevens (type, nom)
+    Vereisten:
+        - list_attachments: Om een geldige attachment_id te verkrijgen
+        - get_attachment_info: Om metadata op te halen (type, naam)
     
     Args:
-        doc_id: L'ID du document
-        attachment_id: L'ID van de pièce jointe
+        doc_id: De ID van het document
+        attachment_id: De ID van de bijlage
         
     Returns:
-        Dict avec statut, message et contenu encodé en base64
+        Dict met status, bericht en base64-gecodeerde inhoud
     """
     logger.info(f"Tool called: download_attachment with doc_id: {doc_id}, attachment_id: {attachment_id}")
     
@@ -143,16 +143,16 @@ async def download_attachment(
         if not client:
             return {
                 "success": False,
-                "message": "Client Grist non configuré"
+                "message": "Grist-client niet geconfigureerd"
             }
         
-        # Récupérer d'abord les métagegevens pour avoir le nom et le type
+        # Haal eerst de metadata op voor naam en type
         metadata = await client.get_attachment_metadata(doc_id, attachment_id)
         
-        # Télécharger le contenu
+        # Download de inhoud
         content = await client.download_attachment(doc_id, attachment_id)
         
-        # Encoder le contenu binaire en base64
+        # Codeer de binaire inhoud in base64
         import base64
         encoded_content = base64.b64encode(content).decode('utf-8')
         
@@ -161,7 +161,7 @@ async def download_attachment(
         
         return {
             "success": True,
-            "message": f"Pièce jointe {attachment_id} téléchargée avec succès",
+            "message": f"Bijlage {attachment_id} succesvol gedownload",
             "filename": filename,
             "content_type": content_type,
             "content_base64": encoded_content,
@@ -171,7 +171,7 @@ async def download_attachment(
         logger.error(f"Error downloading attachment: {e}")
         return {
             "success": False,
-            "message": f"Erreur lors du téléchargement van de pièce jointe: {str(e)}"
+            "message": f"Fout bij het downloaden van de bijlage: {str(e)}"
         }
 
 
@@ -183,19 +183,19 @@ async def upload_attachment(
     ctx=None
 ) -> Dict[str, Any]:
     """
-    Téléverse une pièce jointe dans un document Grist.
+    Uploadt een bijlage naar een Grist-document.
     
-    Prérequis:
-        - list_documents: Pour obtenir un doc_id valide
+    Vereisten:
+        - list_documents: Om een geldige doc_id te verkrijgen
     
     Args:
-        doc_id: L'ID du document
-        filename: Nom du fichier
-        content_base64: Contenu du fichier encodé en base64
-        content_type: Type MIME du fichier
+        doc_id: De ID van het document
+        filename: Bestandsnaam
+        content_base64: Bestandsinhoud gecodeerd in base64
+        content_type: MIME-type van het bestand
         
     Returns:
-        Dict avec statut, message et ID van de pièce jointe créée
+        Dict met status, bericht en ID van de gemaakte bijlage
     """
     logger.info(f"Tool called: upload_attachment with doc_id: {doc_id}, filename: {filename}")
     
@@ -204,29 +204,29 @@ async def upload_attachment(
         if not client:
             return {
                 "success": False,
-                "message": "Client Grist non configuré"
+                "message": "Grist-client niet geconfigureerd"
             }
         
-        # Décoder le contenu base64
+        # Decodeer de base64-inhoud
         import base64
         content = base64.b64decode(content_base64)
         
-        # Préparer les gegevens pour le téléversement
+        # Bereid de gegevens voor upload voor
         files = [(filename, content, content_type)]
         
-        # Téléverser la pièce jointe
+        # Upload de bijlage
         result = await client.upload_attachments(doc_id, files)
         
         attachment_ids = [attachment.get("id") for attachment in result]
         
         return {
             "success": True,
-            "message": f"Pièce jointe '{filename}' téléversée avec succès",
+            "message": f"Bijlage '{filename}' succesvol geüpload",
             "attachment_ids": attachment_ids
         }
     except Exception as e:
         logger.error(f"Error uploading attachment: {e}")
         return {
             "success": False,
-            "message": f"Erreur lors du téléversement van de pièce jointe: {str(e)}"
+            "message": f"Fout bij het uploaden van de bijlage: {str(e)}"
         }

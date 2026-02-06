@@ -1,8 +1,8 @@
 """
-Modèles de gegevens pour le serveur MCP Grist.
+Gegevensmodellen voor de MCP Grist server.
 
-Ce module définit les modèles Pydantic utilisés pour valider et
-structurer les gegevens échangées met de API Grist et les clients MCP.
+Deze module definieert de Pydantic-modellen die worden gebruikt om te valideren en
+de gegevens die worden uitgewisseld met de Grist API en MCP-clients te structureren.
 """
 
 from datetime import datetime
@@ -11,94 +11,94 @@ from typing import Any, Dict, List, Optional, Union
 from pydantic import BaseModel, Field
 
 
-# Modèles voor de réponses MCP
+# Modellen voor MCP-antwoorden
 class MCP_Response(BaseModel):
-    """Format de réponse standard pour tous les outils MCP."""
-    success: bool = Field(..., description="Indique si l'opération a réussi")
-    message: str = Field(..., description="Message de succès ou d'fout")
+    """Standaard antwoordformat voor alle MCP-tools."""
+    success: bool = Field(..., description="Geeft aan of de bewerking is geslaagd")
+    message: str = Field(..., description="Bericht van succes of fout")
 
 
-# Modèles voor de objets Grist
+# Modellen voor Grist-objecten
 class GristOrgFields(BaseModel):
-    """Champs d'une organisation Grist."""
-    name: str = Field(..., description="Nom van deorganisation")
-    domain: Optional[str] = Field(None, description="Domaine van deorganisation")
-    owner: Optional[Dict[str, Any]] = Field(None, description="Propriétaire van deorganisation")
-    access_token_required: Optional[bool] = Field(None, description="Indique si un token d'accès est requis")
+    """Velden van een Grist-organisatie."""
+    name: str = Field(..., description="Naam van de organisatie")
+    domain: Optional[str] = Field(None, description="Domein van de organisatie")
+    owner: Optional[Dict[str, Any]] = Field(None, description="Eigenaar van de organisatie")
+    access_token_required: Optional[bool] = Field(None, description="Geeft aan of een toegangstoken vereist is")
 
 
 class GristOrg(BaseModel):
-    """Organisation Grist."""
-    id: Union[int, str] = Field(..., description="ID van deorganisation")
-    name: Optional[str] = Field(None, description="Nom van deorganisation")
-    domain: Optional[str] = Field(None, description="Domaine van deorganisation")
-    createdAt: Optional[Union[datetime, str]] = Field(None, description="Date de création")
-    updatedAt: Optional[Union[datetime, str]] = Field(None, description="Date de mise à jour")
-    fields: Optional[Dict[str, Any]] = Field(None, description="Champs supplémentaires")
+    """Grist-organisatie."""
+    id: Union[int, str] = Field(..., description="ID van de organisatie")
+    name: Optional[str] = Field(None, description="Naam van de organisatie")
+    domain: Optional[str] = Field(None, description="Domein van de organisatie")
+    createdAt: Optional[Union[datetime, str]] = Field(None, description="Aanmaakdatum")
+    updatedAt: Optional[Union[datetime, str]] = Field(None, description="Bijwerkingsdatum")
+    fields: Optional[Dict[str, Any]] = Field(None, description="Aanvullende velden")
 
 
 class GristWorkspaceFields(BaseModel):
-    """Champs d'un espace de travail Grist."""
-    name: str = Field(..., description="Nom van deespace de travail")
+    """Velden van een Grist-werkruimte."""
+    name: str = Field(..., description="Naam van de werkruimte")
 
 
 class GristWorkspace(BaseModel):
-    """Espace de travail Grist."""
-    id: int = Field(..., description="ID van deespace de travail")
-    name: Optional[str] = Field(None, description="Nom van deespace de travail")
-    org: Optional[Union[int, str]] = Field(None, description="ID van deorganisation")
-    createdAt: Optional[Union[datetime, str]] = Field(None, description="Date de création")
-    updatedAt: Optional[Union[datetime, str]] = Field(None, description="Date de mise à jour")
-    docs: Optional[List[Dict[str, Any]]] = Field(None, description="Liste des documents")
-    fields: Optional[Dict[str, Any]] = Field(None, description="Champs supplémentaires")
+    """Grist-werkruimte."""
+    id: int = Field(..., description="ID van de werkruimte")
+    name: Optional[str] = Field(None, description="Naam van de werkruimte")
+    org: Optional[Union[int, str]] = Field(None, description="ID van de organisatie")
+    createdAt: Optional[Union[datetime, str]] = Field(None, description="Aanmaakdatum")
+    updatedAt: Optional[Union[datetime, str]] = Field(None, description="Bijwerkingsdatum")
+    docs: Optional[List[Dict[str, Any]]] = Field(None, description="Lijst met documenten")
+    fields: Optional[Dict[str, Any]] = Field(None, description="Aanvullende velden")
 
 
 class GristDocumentFields(BaseModel):
-    """Champs d'un document Grist."""
-    name: str = Field(..., description="Nom du document")
-    isPinned: Optional[bool] = Field(False, description="Indique si le document est épinglé")
+    """Velden van een Grist-document."""
+    name: str = Field(..., description="Naam van het document")
+    isPinned: Optional[bool] = Field(False, description="Geeft aan of het document is vastgemaakt")
 
 
 class GristDocument(BaseModel):
-    """Document Grist."""
-    id: str = Field(..., description="ID du document")
-    name: Optional[str] = Field(None, description="Nom du document")
-    workspace: Optional[int] = Field(None, description="ID van deespace de travail")
-    createdAt: Optional[Union[datetime, str]] = Field(None, description="Date de création")
-    updatedAt: Optional[Union[datetime, str]] = Field(None, description="Date de mise à jour")
-    fields: Optional[Dict[str, Any]] = Field(None, description="Champs supplémentaires")
+    """Grist-document."""
+    id: str = Field(..., description="ID van het document")
+    name: Optional[str] = Field(None, description="Naam van het document")
+    workspace: Optional[int] = Field(None, description="ID van de werkruimte")
+    createdAt: Optional[Union[datetime, str]] = Field(None, description="Aanmaakdatum")
+    updatedAt: Optional[Union[datetime, str]] = Field(None, description="Bijwerkingsdatum")
+    fields: Optional[Dict[str, Any]] = Field(None, description="Aanvullende velden")
 
 
 class GristTableFields(BaseModel):
-    """Champs d'une table Grist."""
-    tableId: str = Field(..., description="ID van de table")
-    summarySourceTable: Optional[str] = Field(None, description="Table source pour résumé")
-    primaryViewId: Optional[int] = Field(None, description="ID van de vue principale")
-    onDemand: Optional[bool] = Field(False, description="Indique si la table est à la demande")
+    """Velden van een Grist-tabel."""
+    tableId: str = Field(..., description="ID van de tabel")
+    summarySourceTable: Optional[str] = Field(None, description="Brontabel voor samenvatting")
+    primaryViewId: Optional[int] = Field(None, description="ID van de primaire weergave")
+    onDemand: Optional[bool] = Field(False, description="Geeft aan of de tabel on-demand is")
 
 
 class GristTable(BaseModel):
-    """Table Grist."""
-    id: str = Field(..., description="ID van de table")
-    fields: Optional[Dict[str, Any]] = Field(None, description="Champs van de table")
+    """Grist-tabel."""
+    id: str = Field(..., description="ID van de tabel")
+    fields: Optional[Dict[str, Any]] = Field(None, description="Velden van de tabel")
 
 
 class GristColumnFields(BaseModel):
-    """Champs d'une colonne Grist."""
-    label: str = Field(..., description="Libellé van de colonne")
-    type: str = Field(..., description="Type de gegevens van de colonne")
-    formula: Optional[str] = Field(None, description="Formule voor de colonnes calculées")
-    isFormula: Optional[bool] = Field(False, description="Indique si la colonne utilise une formule")
-    widgetOptions: Optional[Dict[str, Any]] = Field(None, description="Options d'affichage")
+    """Velden van een Grist-kolom."""
+    label: str = Field(..., description="Label van de kolom")
+    type: str = Field(..., description="Gegevenstype van de kolom")
+    formula: Optional[str] = Field(None, description="Formule voor berekende kolommen")
+    isFormula: Optional[bool] = Field(False, description="Geeft aan of de kolom een formule gebruikt")
+    widgetOptions: Optional[Dict[str, Any]] = Field(None, description="Weergaveopties")
 
 
 class GristColumn(BaseModel):
-    """Colonne Grist."""
-    id: str = Field(..., description="ID van de colonne")
-    fields: Optional[Dict[str, Any]] = Field(None, description="Champs van de colonne")
+    """Grist-kolom."""
+    id: str = Field(..., description="ID van de kolom")
+    fields: Optional[Dict[str, Any]] = Field(None, description="Velden van de kolom")
 
 
 class GristRecord(BaseModel):
-    """Enregistrement Grist."""
-    id: int = Field(..., description="ID van deenregistrement")
-    fields: Dict[str, Any] = Field(..., description="Champs van deenregistrement")
+    """Grist-record."""
+    id: int = Field(..., description="ID van het record")
+    fields: Dict[str, Any] = Field(..., description="Velden van het record")

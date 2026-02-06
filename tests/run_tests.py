@@ -1,27 +1,27 @@
 #!/usr/bin/env python3
 """
-Script pour exécuter tous les tests du MCP Server Grist.
+Script om alle tests van de MCP Server Grist uit te voeren.
 """
 import unittest
 import sys
 import os
 import argparse
 
-# Ajouter le répertoire parent au chemin pour importer les modules
+# Voeg de bovenliggende directory toe aan het pad om modules te importeren
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 def run_tests(test_type=None, verbosity=2):
     """
-    Exécute les tests spécifiés.
+    Voert de opgegeven tests uit.
     
     Args:
-        test_type: Le type de tests à exécuter ('unit', 'integration', 'all')
-        verbosity: Niveau de détail des rapports de test (1=minimal, 2=normal, 3=détaillé)
+        test_type: Het type tests om uit te voeren ('unit', 'integration', 'all')
+        verbosity: Detailniveau van testrapporten (1=minimaal, 2=normaal, 3=gedetailleerd)
     """
     if test_type == 'unit':
-        # Exécuter uniquement les tests unitaires
+        # Voer alleen unit tests uit
         test_suite = unittest.defaultTestLoader.discover('.', pattern='test_*.py', top_level_dir='tests')
-        # Exclure les tests d'intégration
+        # Sluit integratietests uit
         filtered_suite = unittest.TestSuite()
         for suite in test_suite:
             for test in suite:
@@ -30,33 +30,33 @@ def run_tests(test_type=None, verbosity=2):
         unittest.TextTestRunner(verbosity=verbosity).run(filtered_suite)
     
     elif test_type == 'integration':
-        # Exécuter uniquement les tests d'intégration
+        # Voer alleen integratietests uit
         test_suite = unittest.defaultTestLoader.discover('.', pattern='test_integration.py', top_level_dir='tests')
         unittest.TextTestRunner(verbosity=verbosity).run(test_suite)
     
     else:  # 'all'
-        # Exécuter tous les tests
+        # Voer alle tests uit
         test_suite = unittest.defaultTestLoader.discover('.', pattern='test_*.py', top_level_dir='tests')
         unittest.TextTestRunner(verbosity=verbosity).run(test_suite)
 
 if __name__ == '__main__':
-    # Configurer les arguments de ligne de commande
-    parser = argparse.ArgumentParser(beschrijving='Exécuter les tests pour le MCP Server Grist.')
+    # Configureer commandoreargumenten
+    parser = argparse.ArgumentParser(description='Voer de tests uit voor de MCP Server Grist.')
     parser.add_argument(
         '--type',
         choices=['unit', 'integration', 'all'],
         default='all',
-        help='Type de tests à exécuter (unit, integration, all)'
+        help='Type tests om uit te voeren (unit, integration, all)'
     )
     parser.add_argument(
         '--verbosity',
         type=int,
         choices=[1, 2, 3],
         default=2,
-        help='Niveau de détail des rapports de test (1=minimal, 2=normal, 3=détaillé)'
+        help='Detailniveau van testrapporten (1=minimaal, 2=normaal, 3=gedetailleerd)'
     )
     
     args = parser.parse_args()
     
-    # Exécuter les tests
+    # Voer de tests uit
     run_tests(args.type, args.verbosity)

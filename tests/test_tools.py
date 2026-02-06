@@ -1,5 +1,5 @@
 """
-Tests voor de outils MCP Grist.
+Tests voor de MCP Grist tools.
 """
 import os
 import unittest
@@ -7,7 +7,7 @@ from unittest.mock import patch, MagicMock, AsyncMock
 import json
 import sys
 
-# Ajouter le répertoire parent au chemin pour importer les modules
+# Voeg de bovenliggende directory toe aan het pad om modules te importeren
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 # Import des fonctions à tester
@@ -26,7 +26,7 @@ from grist_mcp_server import (
 )
 
 class TestMCPTools(unittest.TestCase):
-    """Tests unitaires voor de outils MCP."""
+    """Unit tests voor de MCP tools."""
 
     def setUp(self):
         """Configuration avant chaque test."""
@@ -38,7 +38,7 @@ class TestMCPTools(unittest.TestCase):
 
     @patch('grist_mcp_server.GristClient')
     async def test_list_organizations(self, mock_client_class):
-        """Teste l'outil list_organizations."""
+        """Test de list_organizations tool."""
         # Configurer le mock
         mock_orgs = [{"id": 1, "name": "TestOrg"}]
         self.client_mock.list_organizations.return_value = mock_orgs
@@ -53,7 +53,7 @@ class TestMCPTools(unittest.TestCase):
 
     @patch('grist_mcp_server.GristClient')
     async def test_list_workspaces(self, mock_client_class):
-        """Teste l'outil list_workspaces."""
+        """Test de list_workspaces tool."""
         # Configurer le mock
         org_id = 1
         mock_workspaces = [{"id": 1, "name": "TestWorkspace"}]
@@ -69,7 +69,7 @@ class TestMCPTools(unittest.TestCase):
 
     @patch('grist_mcp_server.GristClient')
     async def test_list_documents(self, mock_client_class):
-        """Teste l'outil list_documents."""
+        """Test de list_documents tool."""
         # Configurer le mock
         workspace_id = 1
         mock_documents = [{"id": "doc1", "name": "TestDoc"}]
@@ -85,7 +85,7 @@ class TestMCPTools(unittest.TestCase):
 
     @patch('grist_mcp_server.GristClient')
     async def test_list_tables(self, mock_client_class):
-        """Teste l'outil list_tables."""
+        """Test de list_tables tool."""
         # Configurer le mock
         doc_id = "doc1"
         mock_tables = [{"id": "table1", "name": "TestTable"}]
@@ -101,7 +101,7 @@ class TestMCPTools(unittest.TestCase):
 
     @patch('grist_mcp_server.GristClient')
     async def test_add_grist_records(self, mock_client_class):
-        """Teste l'outil add_grist_records."""
+        """Test de add_grist_records tool."""
         # Configurer le mock
         doc_id = "doc1"
         table_id = "table1"
@@ -119,7 +119,7 @@ class TestMCPTools(unittest.TestCase):
 
     @patch('grist_mcp_server.GristClient')
     async def test_filter_sql_query(self, mock_client_class):
-        """Teste l'outil filter_sql_query."""
+        """Test de filter_sql_query tool."""
         # Configurer le mock
         doc_id = "doc1"
         table_id = "table1"

@@ -1,8 +1,8 @@
 """
-MCP Server Grist - Serveur Model Context Protocol pour l'API Grist.
+MCP Server Grist - Model Context Protocol server voor de Grist API.
 
-Ce package fournit un serveur MCP qui expose les fonctionnalités
-van deAPI Grist aux modèles van dengage via le protocole MCP.
+Dit pakket biedt een MCP-server die de mogelijkheden
+van de Grist API blootstelt aan taalmodellen via het MCP-protocol.
 """
 
 from .version import __version__

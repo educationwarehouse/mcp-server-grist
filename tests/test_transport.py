@@ -1,5 +1,5 @@
 """
-Tests voor de transports MCP.
+Tests voor de MCP-transports.
 """
 import os
 import unittest
@@ -7,55 +7,55 @@ from unittest.mock import patch, MagicMock
 import sys
 import argparse
 
-# Ajouter le répertoire parent au chemin pour importer les modules
+# Voeg de bovenliggende directory toe aan het pad om modules te importeren
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import grist_mcp_server
 
 class TestTransport(unittest.TestCase):
-    """Tests pour la gestion des transports MCP."""
+    """Tests voor het beheer van MCP-transports."""
     
     def test_stdio_transport(self):
-        """Teste la configuration du transport stdio."""
-        # Vérifier que le code principal supporte le transport stdio
+        """Test de configuratie van stdio-transport."""
+        # Verifieer dat de hoofdcode stdio-transport ondersteunt
         with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'grist_mcp_server.py'), 'r') as f:
             content = f.read()
-            # Vérifier que le transport stdio est mentionné et supporté
+            # Verifieer dat stdio-transport wordt vermeld en ondersteund
             self.assertIn('transport="stdio"', content)
             self.assertIn('if args.transport == "stdio"', content)
 
     def test_streamable_http_transport(self):
-        """Teste la configuration du transport streamable-http."""
-        # Vérifier que le code principal supporte le transport streamable-http
+        """Test de configuratie van streamable-http transport."""
+        # Verifieer dat de hoofdcode streamable-http transport ondersteunt
         with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'grist_mcp_server.py'), 'r') as f:
             content = f.read()
-            # Vérifier que le transport streamable-http est mentionné et supporté
+            # Verifieer dat streamable-http transport wordt vermeld en ondersteund
             self.assertIn('transport="streamable-http"', content)
             self.assertIn('elif args.transport == "streamable-http"', content)
-            # Vérifier que les paramètres de configuration sont présents
+            # Verifieer dat de configuratieparameters aanwezig zijn
             self.assertIn('host=args.host', content)
             self.assertIn('port=args.port', content)
 
     def test_sse_transport(self):
-        """Teste la configuration du transport SSE."""
-        # Vérifier que le code principal supporte le transport SSE
+        """Test de configuratie van SSE-transport."""
+        # Verifieer dat de hoofdcode SSE-transport ondersteunt
         with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'grist_mcp_server.py'), 'r') as f:
             content = f.read()
-            # Vérifier que le transport SSE est mentionné et supporté
+            # Verifieer dat SSE-transport wordt vermeld en ondersteund
             self.assertIn('transport="sse"', content)
             self.assertIn('elif args.transport == "sse"', content)
-            # Vérifier que le transport SSE est inclus dans les choix possibles
+            # Verifieer dat SSE-transport is opgenomen in de mogelijke keuzes
             self.assertIn('"stdio", "streamable-http", "sse"', content)
 
     def test_api_key_check(self):
-        """Teste la vérification van de clé API."""
-        # Vérifier que le code principal vérifie bien la clé API
+        """Test de verificatie van de API-sleutel."""
+        # Verifieer dat de hoofdcode de API-sleutel correct verifieert
         with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'grist_mcp_server.py'), 'r') as f:
             content = f.read()
-            # Vérifier que la vérification van de clé API est présente
+            # Verifieer dat de verificatie van de API-sleutel aanwezig is
             self.assertIn('api_key = os.environ.get("GRIST_API_KEY")', content)
             self.assertIn('if not api_key:', content)
-            # Vérifier qu'il y a bien un exit en cas d'absence de clé API
+            # Verifieer dat er een exit is in geval van ontbrekende API-sleutel
             self.assertIn('sys.exit(1)', content)
 
 if __name__ == '__main__':

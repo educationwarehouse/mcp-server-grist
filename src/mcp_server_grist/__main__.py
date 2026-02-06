@@ -1,5 +1,5 @@
 """
-Point d'entrée pour exécuter le serveur MCP Grist comme module Python.
+Invoerpunt om de MCP Grist server uit te voeren als Python module.
 """
 
 import sys

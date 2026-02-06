@@ -1,8 +1,8 @@
 """
-Point d'entrée principal du serveur MCP Grist.
+Hoofdingang van de MCP Grist server.
 
-Ce module contient la fonction main() qui analyse les arguments
-van de ligne de commande et lance le serveur MCP avec le transport approprié.
+Deze module bevat de main() functie die de commandoreargumenten analyseert
+en start de MCP server met het juiste transport.
 """
 
 import argparse
@@ -14,57 +14,57 @@ from typing import Dict, Optional, Union
 
 from .server import create_mcp_server
 
-# Configurer le logger
+# Configureer de logger
 logger = logging.getLogger("grist_mcp_server")
 
 
 def parse_args():
     """
-    Analyse les arguments van de ligne de commande.
+    Analyseert de commandoreargumenten.
     
     Returns:
-        Les arguments analysés.
+        De geanalyseerde argumenten.
     """
-    parser = argparse.ArgumentParser(description='Serveur MCP voor de Grist API')
+    parser = argparse.ArgumentParser(description='MCP Server voor de Grist API')
     
-    # Options de transport
+    # Transportopties
     parser.add_argument(
         '--transport',
         choices=['stdio', 'streamable-http', 'sse'],
         default='stdio',
-        help='Type de transport à utiliser (default: stdio)'
+        help='Type transport om te gebruiken (standaard: stdio)'
     )
     
-    # Options voor de transports HTTP
+    # Opties voor HTTP-transports
     parser.add_argument(
         '--host',
         default='127.0.0.1',
-        help='Hôte voor de transports HTTP (default: 127.0.0.1)'
+        help='Host voor HTTP-transports (standaard: 127.0.0.1)'
     )
     parser.add_argument(
         '--port',
         type=int,
         default=8000,
-        help='Port voor de transports HTTP (default: 8000)'
+        help='Poort voor HTTP-transports (standaard: 8000)'
     )
     
-    # Options spécifiques aux différents transports HTTP
+    # Opties specifiek voor verschillende HTTP-transports
     parser.add_argument(
         '--path',
         default='/mcp',
-        help='Chemin pour streamable-http (default: /mcp)'
+        help='Pad voor streamable-http (standaard: /mcp)'
     )
     parser.add_argument(
         '--mount-path',
         default='/sse',
-        help='Chemin pour SSE (default: /sse)'
+        help='Pad voor SSE (standaard: /sse)'
     )
     
-    # Autres options
+    # Overige opties
     parser.add_argument(
         '--debug',
         action='store_true',
-        help='Active le mode debug'
+        help='Activeert debugmodus'
     )
     
     return parser.parse_args()
@@ -72,95 +72,95 @@ def parse_args():
 
 def main() -> int:
     """
-    Fonction principale qui démarre le serveur MCP.
+    Hoofdfunctie die de MCP server start.
     
-    Cette fonction analyse les arguments, initialise le serveur MCP
-    et le lance avec le transport spécifié. Elle prend en charge
-    les transports stdio, streamable-http et sse (déprécié).
+    Deze functie parseert de argumenten, initialiseert de MCP server
+    en start deze met het opgegeven transport. Deze ondersteunt
+    de transports stdio, streamable-http en sse (verouderd).
     
     Returns:
-        Code de sortie : 0 en cas de succès, autre valeur en cas d'fout.
+        Uitvoercode: 0 bij succes, ander waarde bij fout.
     """
     args = parse_args()
     
     try:
-        # Récupérer les paramètres MCP van l'environnement
+        # Haal de MCP-parameters uit de omgeving
         parameters = {}
         if os.environ.get("MCP_PARAMETERS"):
             import json
             try:
                 parameters = json.loads(os.environ.get("MCP_PARAMETERS", "{}"))
             except json.JSONDecodeError:
-                logger.warning("Impossible de décoder les paramètres MCP")
+                logger.warning("Kan de MCP-parameters niet decoderen")
         
-        # Créer le serveur MCP
+        # Maak de MCP server
         mcp = create_mcp_server(debug=args.debug, parameters=parameters)
         
-        # Configurer et lancer le transport approprié
+        # Configureer en start het juiste transport
         if args.transport == 'stdio':
-            logger.info("Démarrage du serveur MCP avec transport stdio")
+            logger.info("MCP server starten met stdio transport")
             asyncio.run(mcp.run())
             return 0
         
         elif args.transport == 'streamable-http':
-            # Avertissement de sécurité pour 0.0.0.0
+            # Beveiligingswaarschuwing voor 0.0.0.0
             if args.host == '0.0.0.0':
                 logger.warning(
-                    "AVERTISSEMENT DE SÉCURITÉ: Utilisation de host='0.0.0.0'. "
-                    "Cela expose le serveur à tous les réseaux. "
-                    "Utilisez '127.0.0.1' pour limiter l'accès au localhost."
+                    "BEVEILIGINGSWAARSCHUWING: Het gebruik van host='0.0.0.0'. "
+                    "Dit stelt de server bloot aan alle netwerken. "
+                    "Gebruik '127.0.0.1' om toegang tot localhost te beperken."
                 )
             
             logger.info(
-                f"Démarrage du serveur MCP avec transport streamable-http "
-                f"sur {args.host}:{args.port}{args.path}"
+                f"MCP server starten met streamable-http transport "
+                f"op {args.host}:{args.port}{args.path}"
             )
             asyncio.run(mcp.run(
                 transport="streamable-http",
                 host=args.host,
                 port=args.port,
                 path=args.path
-                # validate_origin n'est pas supporté dans cette version de FastMCP
+                # validate_origin wordt niet ondersteund in deze versie van FastMCP
             ))
             return 0
         
         elif args.transport == 'sse':
-            # Avertissement de dépréciation pour SSE
+            # Verouderingswaarschuwing voor SSE
             logger.warning(
-                "Le transport SSE est déprécié selon les dernières spécifications MCP. "
-                "Envisagez d'utiliser streamable-http à la place."
+                "Het SSE transport is verouderd volgens de nieuwste MCP-specificaties. "
+                "Overweeg in plaats daarvan streamable-http te gebruiken."
             )
             
-            # Avertissement de sécurité pour 0.0.0.0
+            # Beveiligingswaarschuwing voor 0.0.0.0
             if args.host == '0.0.0.0':
                 logger.warning(
-                    "AVERTISSEMENT DE SÉCURITÉ: Utilisation de host='0.0.0.0'. "
-                    "Cela expose le serveur à tous les réseaux. "
-                    "Utilisez '127.0.0.1' pour limiter l'accès au localhost."
+                    "BEVEILIGINGSWAARSCHUWING: Het gebruik van host='0.0.0.0'. "
+                    "Dit stelt de server bloot aan alle netwerken. "
+                    "Gebruik '127.0.0.1' om toegang tot localhost te beperken."
                 )
             
             logger.info(
-                f"Démarrage du serveur MCP avec transport SSE (déprécié) "
-                f"sur {args.host}:{args.port}{args.mount_path}"
+                f"MCP server starten met SSE transport (verouderd) "
+                f"op {args.host}:{args.port}{args.mount_path}"
             )
             asyncio.run(mcp.run(
                 transport="sse",
                 host=args.host,
                 port=args.port,
                 mount_path=args.mount_path
-                # validate_origin n'est pas supporté dans cette version de FastMCP
+                # validate_origin wordt niet ondersteund in deze versie van FastMCP
             ))
             return 0
         
         else:
-            logger.error(f"Transport non pris en charge: {args.transport}")
+            logger.error(f"Transport niet ondersteund: {args.transport}")
             return 1
         
     except KeyboardInterrupt:
-        logger.info("Arrêt du serveur MCP (interruption clavier)")
+        logger.info("MCP server gestopt (toetsenbordinterruptie)")
         return 0
     except Exception as e:
-        logger.error(f"Erreur lors du démarrage du serveur MCP: {e}", exc_info=True)
+        logger.error(f"Fout bij starten van de MCP server: {e}", exc_info=True)
         return 1
 
 

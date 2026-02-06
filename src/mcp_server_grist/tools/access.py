@@ -1,8 +1,8 @@
 """
-Outils de gestion des accès pour l'API Grist.
+Toegangsbeheerstools voor de Grist API.
 
-Ce module contient des outils MCP pour gérer les droits d'accès
-aux organisations, espaces de travail et documents Grist.
+Deze module bevat MCP-tools om toegangsrechten te beheren
+voor organisaties, werkruimten en Grist-documenten.
 """
 
 import logging
@@ -10,22 +10,22 @@ from typing import Any, Dict, List, Optional, Union
 
 from ..client import get_client
 
-# Configurer le logger
+# Configureer de logger
 logger = logging.getLogger("grist_mcp_server")
 
 
 def register_access_tools(mcp_server):
     """
-    Enregistre tous les outils de gestion des accès sur le serveur MCP.
+    Registreert alle toegangsbeheerstools op de MCP-server.
     
     Args:
-        mcp_server: L'instance du serveur MCP sur laquelle enregistrer les outils.
+        mcp_server: Het exemplaar van de MCP-server waarop de tools moeten worden geregistreerd.
     """
-    # Organisation
+    # Organisatie
     mcp_server.tool()(list_organization_access)
     mcp_server.tool()(modify_organization_access)
     
-    # Workspace
+    # Werkruimte
     mcp_server.tool()(list_workspace_access)
     mcp_server.tool()(modify_workspace_access)
     
@@ -34,23 +34,23 @@ def register_access_tools(mcp_server):
     mcp_server.tool()(modify_document_access)
 
 
-# --- Organisation Access ---
+# --- Organisatietoegang ---
 
 async def list_organization_access(
     org_id: Union[int, str], 
     ctx=None
 ) -> Dict[str, Any]:
     """
-    Liste les utilisateurs ayant accès à une organisation.
+    Geeft een lijst met gebruikers die toegang hebben tot een organisatie.
     
-    Prérequis:
-        - list_organizations: Pour obtenir un org_id valide
+    Vereisten:
+        - list_organizations: Om een geldige org_id te verkrijgen
     
     Args:
-        org_id: L'ID van deorganisation
+        org_id: De ID van de organisatie
         
     Returns:
-        Dict avec statut, message et détails des accès
+        Dict met status, bericht en toegangsgegevens
     """
     logger.info(f"Tool called: list_organization_access with org_id: {org_id}")
     
@@ -59,21 +59,21 @@ async def list_organization_access(
         if not client:
             return {
                 "success": False,
-                "message": "Client Grist non configuré"
+                "message": "Grist-client niet geconfigureerd"
             }
         
         access_info = await client.list_org_access(org_id)
         
         return {
             "success": True,
-            "message": f"Accès à l'organisation {org_id} récupérés avec succès",
+            "message": f"Toegang tot organisatie {org_id} succesvol opgehaald",
             "access": access_info
         }
     except Exception as e:
         logger.error(f"Error listing organization access: {e}")
         return {
             "success": False,
-            "message": f"Erreur lors van de récupération des accès à l'organisation: {str(e)}"
+            "message": f"Fout bij het ophalen van organisatietoegang: {str(e)}"
         }
 
 
@@ -84,19 +84,19 @@ async def modify_organization_access(
     ctx=None
 ) -> Dict[str, Any]:
     """
-    Modifie l'accès d'un utilisateur à une organisation.
+    Wijzigt de organisatietoegang van een gebruiker.
     
-    Prérequis:
-        - list_organizations: Pour obtenir un org_id valide
-        - list_organization_access: Pour voir les accès actuels
+    Vereisten:
+        - list_organizations: Om een geldige org_id te verkrijgen
+        - list_organization_access: Om huidige toegang te zien
     
     Args:
-        org_id: L'ID van deorganisation
-        user_email: Email van deutilisateur
-        access_level: Niveau d'accès (owners, editors, viewers, members, ou null pour supprimer)
+        org_id: De ID van de organisatie
+        user_email: E-mailadres van de gebruiker
+        access_level: Toegangsniveau (owners, editors, viewers, members, of null om te verwijderen)
         
     Returns:
-        Dict avec statut et message van deopération
+        Dict met status en bericht van de bewerking
     """
     logger.info(f"Tool called: modify_organization_access with org_id: {org_id}, user_email: {user_email}")
     
@@ -105,13 +105,13 @@ async def modify_organization_access(
         if not client:
             return {
                 "success": False,
-                "message": "Client Grist non configuré"
+                "message": "Grist-client niet geconfigureerd"
             }
         
         if access_level not in ["owners", "editors", "viewers", "members", "null"]:
             return {
                 "success": False,
-                "message": "Niveau d'accès invalide. Doit être: owners, editors, viewers, members, ou null"
+                "message": "Ongeldig toegangsniveau. Moet zijn: owners, editors, viewers, members, of null"
             }
         
         access_delta = {
@@ -122,36 +122,36 @@ async def modify_organization_access(
         
         await client.modify_org_access(org_id, access_delta)
         
-        action = "supprimé" if access_level == "null" else f"défini à {access_level}"
+        action = "verwijderd" if access_level == "null" else f"ingesteld op {access_level}"
         return {
             "success": True,
-            "message": f"Accès pour {user_email} {action} avec succès"
+            "message": f"Toegang voor {user_email} succesvol {action}"
         }
     except Exception as e:
         logger.error(f"Error modifying organization access: {e}")
         return {
             "success": False,
-            "message": f"Erreur lors van de modification des accès à l'organisation: {str(e)}"
+            "message": f"Fout bij het wijzigen van organisatietoegang: {str(e)}"
         }
 
 
-# --- Workspace Access ---
+# --- Werkruimtetoegang ---
 
 async def list_workspace_access(
     workspace_id: int, 
     ctx=None
 ) -> Dict[str, Any]:
     """
-    Liste les utilisateurs ayant accès à un espace de travail.
+    Geeft een lijst met gebruikers die toegang hebben tot een werkruimte.
     
-    Prérequis:
-        - list_workspaces: Pour obtenir un workspace_id valide
+    Vereisten:
+        - list_workspaces: Om een geldige workspace_id te verkrijgen
     
     Args:
-        workspace_id: L'ID van deespace de travail
+        workspace_id: De ID van de werkruimte
         
     Returns:
-        Dict avec statut, message et détails des accès
+        Dict met status, bericht en toegangsgegevens
     """
     logger.info(f"Tool called: list_workspace_access with workspace_id: {workspace_id}")
     
@@ -160,21 +160,21 @@ async def list_workspace_access(
         if not client:
             return {
                 "success": False,
-                "message": "Client Grist non configuré"
+                "message": "Grist-client niet geconfigureerd"
             }
         
         access_info = await client.list_workspace_access(workspace_id)
         
         return {
             "success": True,
-            "message": f"Accès à l'espace de travail {workspace_id} récupérés avec succès",
+            "message": f"Toegang tot werkruimte {workspace_id} succesvol opgehaald",
             "access": access_info
         }
     except Exception as e:
         logger.error(f"Error listing workspace access: {e}")
         return {
             "success": False,
-            "message": f"Erreur lors van de récupération des accès à l'espace de travail: {str(e)}"
+            "message": f"Fout bij het ophalen van werkruimtetoegang: {str(e)}"
         }
 
 
@@ -185,19 +185,19 @@ async def modify_workspace_access(
     ctx=None
 ) -> Dict[str, Any]:
     """
-    Modifie l'accès d'un utilisateur à un espace de travail.
+    Wijzigt de werkruimtetoegang van een gebruiker.
     
-    Prérequis:
-        - list_workspaces: Pour obtenir un workspace_id valide
-        - list_workspace_access: Pour voir les accès actuels
+    Vereisten:
+        - list_workspaces: Om een geldige workspace_id te verkrijgen
+        - list_workspace_access: Om huidige toegang te zien
     
     Args:
-        workspace_id: L'ID van deespace de travail
-        user_email: Email van deutilisateur
-        access_level: Niveau d'accès (owners, editors, viewers, ou null pour supprimer)
+        workspace_id: De ID van de werkruimte
+        user_email: E-mailadres van de gebruiker
+        access_level: Toegangsniveau (owners, editors, viewers, of null om te verwijderen)
         
     Returns:
-        Dict avec statut et message van deopération
+        Dict met status en bericht van de bewerking
     """
     logger.info(f"Tool called: modify_workspace_access with workspace_id: {workspace_id}, user_email: {user_email}")
     
@@ -206,13 +206,13 @@ async def modify_workspace_access(
         if not client:
             return {
                 "success": False,
-                "message": "Client Grist non configuré"
+                "message": "Grist-client niet geconfigureerd"
             }
         
         if access_level not in ["owners", "editors", "viewers", "null"]:
             return {
                 "success": False,
-                "message": "Niveau d'accès invalide. Doit être: owners, editors, viewers, ou null"
+                "message": "Ongeldig toegangsniveau. Moet zijn: owners, editors, viewers, of null"
             }
         
         access_delta = {
@@ -223,36 +223,36 @@ async def modify_workspace_access(
         
         await client.modify_workspace_access(workspace_id, access_delta)
         
-        action = "supprimé" if access_level == "null" else f"défini à {access_level}"
+        action = "verwijderd" if access_level == "null" else f"ingesteld op {access_level}"
         return {
             "success": True,
-            "message": f"Accès pour {user_email} {action} avec succès"
+            "message": f"Toegang voor {user_email} succesvol {action}"
         }
     except Exception as e:
         logger.error(f"Error modifying workspace access: {e}")
         return {
             "success": False,
-            "message": f"Erreur lors van de modification des accès à l'espace de travail: {str(e)}"
+            "message": f"Fout bij het wijzigen van werkruimtetoegang: {str(e)}"
         }
 
 
-# --- Document Access ---
+# --- Documenttoegang ---
 
 async def list_document_access(
     doc_id: str, 
     ctx=None
 ) -> Dict[str, Any]:
     """
-    Liste les utilisateurs ayant accès à un document.
+    Geeft een lijst met gebruikers die toegang hebben tot een document.
     
-    Prérequis:
-        - list_documents: Pour obtenir un doc_id valide
+    Vereisten:
+        - list_documents: Om een geldige doc_id te verkrijgen
     
     Args:
-        doc_id: L'ID du document
+        doc_id: De ID van het document
         
     Returns:
-        Dict avec statut, message et détails des accès
+        Dict met status, bericht en toegangsgegevens
     """
     logger.info(f"Tool called: list_document_access with doc_id: {doc_id}")
     
@@ -261,21 +261,21 @@ async def list_document_access(
         if not client:
             return {
                 "success": False,
-                "message": "Client Grist non configuré"
+                "message": "Grist-client niet geconfigureerd"
             }
         
         access_info = await client.list_doc_access(doc_id)
         
         return {
             "success": True,
-            "message": f"Accès au document {doc_id} récupérés avec succès",
+            "message": f"Toegang tot document {doc_id} succesvol opgehaald",
             "access": access_info
         }
     except Exception as e:
         logger.error(f"Error listing document access: {e}")
         return {
             "success": False,
-            "message": f"Erreur lors van de récupération des accès au document: {str(e)}"
+            "message": f"Fout bij het ophalen van documenttoegang: {str(e)}"
         }
 
 
@@ -286,19 +286,19 @@ async def modify_document_access(
     ctx=None
 ) -> Dict[str, Any]:
     """
-    Modifie l'accès d'un utilisateur à un document.
+    Wijzigt de documenttoegang van een gebruiker.
     
-    Prérequis:
-        - list_documents: Pour obtenir un doc_id valide
-        - list_document_access: Pour voir les accès actuels
+    Vereisten:
+        - list_documents: Om een geldige doc_id te verkrijgen
+        - list_document_access: Om huidge toegang te zien
     
     Args:
-        doc_id: L'ID du document
-        user_email: Email van deutilisateur
-        access_level: Niveau d'accès (owners, editors, viewers, ou null pour supprimer)
+        doc_id: De ID van het document
+        user_email: E-mailadres van de gebruiker
+        access_level: Toegangsniveau (owners, editors, viewers, of null om te verwijderen)
         
     Returns:
-        Dict avec statut et message van deopération
+        Dict met status en bericht van de bewerking
     """
     logger.info(f"Tool called: modify_document_access with doc_id: {doc_id}, user_email: {user_email}")
     
@@ -307,13 +307,13 @@ async def modify_document_access(
         if not client:
             return {
                 "success": False,
-                "message": "Client Grist non configuré"
+                "message": "Grist-client niet geconfigureerd"
             }
         
         if access_level not in ["owners", "editors", "viewers", "null"]:
             return {
                 "success": False,
-                "message": "Niveau d'accès invalide. Doit être: owners, editors, viewers, ou null"
+                "message": "Ongeldig toegangsniveau. Moet zijn: owners, editors, viewers, of null"
             }
         
         access_delta = {
@@ -324,14 +324,14 @@ async def modify_document_access(
         
         await client.modify_doc_access(doc_id, access_delta)
         
-        action = "supprimé" if access_level == "null" else f"défini à {access_level}"
+        action = "verwijderd" if access_level == "null" else f"ingesteld op {access_level}"
         return {
             "success": True,
-            "message": f"Accès pour {user_email} {action} avec succès"
+            "message": f"Toegang voor {user_email} succesvol {action}"
         }
     except Exception as e:
         logger.error(f"Error modifying document access: {e}")
         return {
             "success": False,
-            "message": f"Erreur lors van de modification des accès au document: {str(e)}"
+            "message": f"Fout bij het wijzigen van documenttoegang: {str(e)}"
         }

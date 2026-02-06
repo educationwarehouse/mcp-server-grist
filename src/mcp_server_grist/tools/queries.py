@@ -1,8 +1,8 @@
 """
-Outils de requêtes SQL pour l'API Grist.
+SQL-querytools voor de Grist API.
 
-Ce module contient des outils MCP pour exécuter des requêtes SQL
-sur les gegevens Grist, permettant filtrage, tri et analyse.
+Deze module bevat MCP-tools om SQL-query's uit te voeren
+op Grist-gegevens, waardoor filteren, sorteren en analyseren mogelijk is.
 """
 
 import logging
@@ -11,18 +11,18 @@ from typing import Any, Dict, List, Optional, Union
 
 from ..client import get_client
 
-# Configurer le logger
+# Configureer de logger
 logger = logging.getLogger("grist_mcp_server")
 
 
 def register_query_tools(mcp_server):
     """
-    Enregistre tous les outils de requêtes SQL sur le serveur MCP.
+    Registreert alle SQL-querytools op de MCP-server.
     
     Args:
-        mcp_server: L'instance du serveur MCP sur laquelle enregistrer les outils.
+        mcp_server: Het exemplaar van de MCP-server waarop de tools moeten worden geregistreerd.
     """
-    # Enregistrement des outils sur le serveur MCP
+    # Registratie van tools op de MCP-server
     mcp_server.tool()(filter_sql_query)
     mcp_server.tool()(execute_sql_query)
 
@@ -37,49 +37,49 @@ async def filter_sql_query(
     ctx=None
 ) -> Dict[str, Any]:
     """
-    Exécute une SQL-query de filtrage sur une table Grist.
+    Voert een vereenvoudigde SQL-filterquery uit op een Grist-tabel.
     
-    Version simplifiée pour requêtes SQL courantes sans écrire de SQL.
-    Pour requêtes complexes, utiliser execute_sql_query.
+    Vereenvoudigde versie voor veelvoorkomende SQL-query's zonder SQL te schrijven.
+    Voor complexe query's, gebruik execute_sql_query.
     
-    Prérequis recommandés:
-        - list_tables(doc_id) : Vérifier l'existence van de table
-        - list_columns(doc_id, table_id) : Connaître les colonnes disponibles
+    Aanbevolen vereisten:
+        - list_tables(doc_id) : Controleer het bestaan van de tabel
+        - list_columns(doc_id, table_id) : Ken de beschikbare kolommen
     
-    Alternative à:
-        - list_records : Quand vous avez besoin de filtrer/trier
-        - execute_sql_query : Version simplifiée pour cas courants
+    Alternatief voor:
+        - list_records : Wanneer u moet filteren/sorteren
+        - execute_sql_query : Vereenvoudigde versie voor veelvoorkomende gevallen
     
-    Flux de travail typique:
-        1. list_columns(doc_id, table_id) → identifier les colonnes
+    Typische werkstroom:
+        1. list_columns(doc_id, table_id) → identificeer kolommen
         2. filter_sql_query(doc_id, table_id, 
-                          where_conditions={"status": "actif"},
+                          where_conditions={"status": "actief"},
                           order_by="date_creation DESC",
                           limit=10)
-        3. Traiter les enregistrements geeft terugnés
+        3. Verwerk de geretourneerde records
     
-    Cas d'usage:
-        - Filtrage simple: where_conditions={"status": "actif"}
-        - Filtrage multiple: where_conditions={"status": "actif", "type": "A"}
-        - Tri: order_by="nom" ou order_by="valeur DESC"
-        - Pagination: limit=20
-        - Colonnes spécifiques: columns=["nom", "valeur", "date"]
+    Gebruikscenario's:
+        - Eenvoudig filteren: where_conditions={"status": "actief"}
+        - Meerdere filters: where_conditions={"status": "actief", "type": "A"}
+        - Sorteren: order_by="naam" of order_by="waarde DESC"
+        - Paginering: limit=20
+        - Specifieke kolommen: columns=["naam", "waarde", "datum"]
     
     Args:
-        doc_id: ID du document
-        table_id: ID van de table à requêter
-        columns: Liste des colonnes à geeft terugner (None = toutes)
-        where_conditions: Dict de conditions (AND implicite entre conditions)
-        order_by: Colonne de tri avec direction optionnelle (ex: "nom DESC")
-        limit: Nombre max de résultats
+        doc_id: ID van het document
+        table_id: ID van de tabel om op te query
+        columns: Lijst met kolommen om terug te geven (None = alles)
+        where_conditions: Dict van voorwaarden (impliciete AND tussen voorwaarden)
+        order_by: Sorteerkolom met optionele richting (bijv.: "naam DESC")
+        limit: Max aantal resultaten
         
     Returns:
-        Dict avec les enregistrements filtrés et métagegevens de requête
+        Dict met gefilterde records en querymetagegevens
     """
     logger.info(f"Tool called: filter_sql_query for doc_id: {doc_id}, table_id: {table_id}")
     
     try:
-        # Construire la SQL-query
+        # Bouw de SQL-query
         columns_str = "*"
         if columns:
             columns_str = ", ".join([f'"{col}"' for col in columns])
@@ -88,7 +88,7 @@ async def filter_sql_query(
         
         params = []
         
-        # Ajouter les conditions WHERE
+        # Voeg WHERE-voorwaarden toe
         if where_conditions:
             conditions = []
             for col, value in where_conditions.items():
@@ -98,15 +98,15 @@ async def filter_sql_query(
             if conditions:
                 sql_query += f" WHERE {' AND '.join(conditions)}"
         
-        # Ajouter ORDER BY
+        # Voeg ORDER BY toe
         if order_by:
             sql_query += f" ORDER BY {order_by}"
         
-        # Ajouter LIMIT
+        # Voeg LIMIT toe
         if limit is not None:
             sql_query += f" LIMIT {limit}"
         
-        # Exécuter la SQL-query générée via execute_sql_query
+        # Voer de gegenereerde SQL-query uit via execute_sql_query
         return await execute_sql_query(
             doc_id=doc_id,
             sql_query=sql_query,
@@ -118,7 +118,7 @@ async def filter_sql_query(
         logger.error(f"Error in filter_sql_query: {str(e)}")
         return {
             "success": False,
-            "message": f"Erreur lors du filtrage SQL: {str(e)}",
+            "message": f"Fout bij SQL-filtering: {str(e)}",
             "query": "",
             "records": [],
             "record_count": 0
@@ -133,45 +133,45 @@ async def execute_sql_query(
     ctx=None
 ) -> Dict[str, Any]:
     """
-    Exécute une SQL-query personnalisée sur un document Grist.
+    Voert een aangepaste SQL-query uit op een Grist-document.
     
-    Permet d'exécuter des requêtes SQL complexes avec jointures,
-    agrégations et sous-requêtes.
+    Sta toe dat complexe SQL-query's met joins, aggregaties
+    en subquery's worden uitgevoerd.
     
-    Prérequis:
-        - list_tables: Pour connaître les noms des tables disponibles
-        - list_columns: Pour connaître les noms des colonnes à requêter
+    Vereisten:
+        - list_tables: Om beschikbare tabelnamen te kennen
+        - list_columns: Om beschikbare kolomnamen te kennen
     
-    Flux de travail typique:
-        1. list_tables(doc_id) → identifier les tables
-        2. list_columns(doc_id, table_id) → identifier les colonnes
+    Typische werkstroom:
+        1. list_tables(doc_id) → identificeer tabellen
+        2. list_columns(doc_id, table_id) → identificeer kolommen
         3. execute_sql_query(doc_id, "SELECT t1.col1, t2.col2 FROM Table1 t1 
                                     JOIN Table2 t2 ON t1.id = t2.ref_id
                                     WHERE t1.status = ?", 
-                          parameters=["active"])
+                          parameters=["actief"])
     
-    Sécurité:
-        - Utilisez toujours des paramètres liés (?) voor de valeurs variables
-        - Seules les requêtes SELECT sont autorisées
+    Veiligheid:
+        - Gebruik altijd gebonden parameters (?) voor variabele waarden
+        - Alleen SELECT-query's zijn toegestaan
     
     Args:
-        doc_id: ID du document
-        sql_query: Requête SQL à exécuter (SELECT uniquement)
-        parameters: Liste des paramètres voor de placeholders '?' dans la requête
-        timeout_ms: Délai d'expiration en millisecondes (défaut: 1000)
+        doc_id: ID van het document
+        sql_query: SQL-query uit te voeren (alleen SELECT)
+        parameters: Lijst met parameters voor placeholders '?' in de query
+        timeout_ms: Timeout in milliseconden (standaard: 1000)
         
     Returns:
-        Dict avec les résultats van de requête et métagegevens
+        Dict met queryresultaten en metagegevens
     """
     logger.info(f"Tool called: execute_sql_query for doc_id: {doc_id}")
     
     try:
-        # Vérifier que la requête est une requête SELECT
+        # Controleer of de query een SELECT-query is
         sql_query = sql_query.strip()
         if not re.match(r'^SELECT\s', sql_query, re.IGNORECASE):
             return {
                 "success": False,
-                "message": "Seules les requêtes SELECT sont autorisées pour des raisons de sécurité.",
+                "message": "Alleen SELECT-query's zijn om veiligheidsredenen toegestaan.",
                 "query": sql_query,
                 "records": [],
                 "record_count": 0
@@ -181,13 +181,13 @@ async def execute_sql_query(
         if not client:
             return {
                 "success": False,
-                "message": "Client Grist non configuré",
+                "message": "Grist-client niet geconfigureerd",
                 "query": sql_query,
                 "records": [],
                 "record_count": 0
             }
         
-        # Préparer la SQL-query
+        # Bereid de SQL-query voor
         query_data = {
             "sql": sql_query,
             "args": parameters or []
@@ -196,25 +196,25 @@ async def execute_sql_query(
         if timeout_ms:
             query_data["timeout"] = timeout_ms
         
-        # Exécuter la SQL-query
+        # Voer de SQL-query uit
         response = await client._request(
             method="POST",
             endpoint=f"/docs/{doc_id}/sql",
             json_data=query_data
         )
         
-        # Extraire et formater les résultats
+        # Extraheer en formatteer de resultaten
         statement = response.get("statement", sql_query)
         records = response.get("records", [])
         
-        # Ajouter des IDs si nécessaire
+        # Voeg ID's toe indien nodig
         for i, record in enumerate(records):
             if "id" not in record:
                 record["id"] = i + 1
         
         return {
             "success": True,
-            "message": f"Requête SQL exécutée avec succès. {len(records)} enregistrements trouvés.",
+            "message": f"SQL-query succesvol uitgevoerd. {len(records)} records gevonden.",
             "query": sql_query,
             "statement": statement,
             "records": records,
@@ -225,7 +225,7 @@ async def execute_sql_query(
         logger.error(f"Error in execute_sql_query: {str(e)}")
         return {
             "success": False,
-            "message": f"Erreur lors van deexécution van de SQL-query: {str(e)}",
+            "message": f"Fout bij het uitvoeren van de SQL-query: {str(e)}",
             "query": sql_query,
             "records": [],
             "record_count": 0

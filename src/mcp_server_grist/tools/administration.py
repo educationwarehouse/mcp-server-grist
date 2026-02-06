@@ -1,8 +1,8 @@
 """
-Outils d'administration pour l'API Grist.
+Beheerstools voor de Grist API.
 
-Ce module contient des outils MCP pour gérer les aspects administratifs
-de Grist: création et modification d'objets, gestion des accès.
+Deze module bevat MCP-tools om administratieve aspecten te beheren
+van Grist: objectcreatie en wijziging, toegangsbeheer.
 """
 
 import logging
@@ -10,22 +10,22 @@ from typing import Any, Dict, List, Optional, Union
 
 from ..client import get_client
 
-# Configurer le logger
+# Configureer de logger
 logger = logging.getLogger("grist_mcp_server")
 
 
 def register_admin_tools(mcp_server):
     """
-    Enregistre tous les outils d'administration sur le serveur MCP.
+    Registreert alle beheerstools op de MCP-server.
     
     Args:
-        mcp_server: L'instance du serveur MCP sur laquelle enregistrer les outils.
+        mcp_server: Het exemplaar van de MCP-server waarop de tools moeten worden geregistreerd.
     """
-    # Organisation
+    # Organisatie
     mcp_server.tool()(modify_organization)
     mcp_server.tool()(delete_organization)
     
-    # Workspace
+    # Werkruimte
     mcp_server.tool()(create_workspace)
     mcp_server.tool()(modify_workspace)
     mcp_server.tool()(delete_workspace)
@@ -38,17 +38,17 @@ def register_admin_tools(mcp_server):
     mcp_server.tool()(force_reload_document)
     mcp_server.tool()(delete_document_history)
     
-    # Table
+    # Tabel
     mcp_server.tool()(create_table)
     mcp_server.tool()(modify_table)
     
-    # Column
+    # Kolom
     mcp_server.tool()(create_column)
     mcp_server.tool()(modify_column)
     mcp_server.tool()(delete_column)
 
 
-# --- Organisation Management ---
+# --- Organisatiebeheer ---
 
 async def modify_organization(
     org_id: Union[int, str], 
@@ -56,17 +56,17 @@ async def modify_organization(
     ctx=None
 ) -> Dict[str, Any]:
     """
-    Modifie les propriétés d'une organisation.
+    Wijzigt de eigenschappen van een organisatie.
     
-    Prérequis:
-        - list_organizations: Pour obtenir un org_id valide
+    Vereisten:
+        - list_organizations: Om een geldige org_id te verkrijgen
     
     Args:
-        org_id: L'ID van deorganisation à modifier
-        name: Nouveau nom pour l'organisation (optionnel)
+        org_id: De ID van de organisatie om te wijzigen
+        name: Nieuwe naam voor de organisatie (optioneel)
         
-    Returns:
-        Dict avec statut et message van deopération
+    Retourneert:
+        Dict met status en bericht van de bewerking
     """
     logger.info(f"Tool called: modify_organization with org_id: {org_id}")
     
@@ -75,7 +75,7 @@ async def modify_organization(
         if not client:
             return {
                 "success": False,
-                "message": "Client Grist non configuré"
+                "message": "Grist-client niet geconfigureerd"
             }
         
         org_data = {}
@@ -85,20 +85,20 @@ async def modify_organization(
         if not org_data:
             return {
                 "success": False,
-                "message": "Aucune donnée de modification fournie"
+                "message": "Geen wijzigingsgegevens opgegeven"
             }
         
         await client.modify_org(org_id, org_data)
         
         return {
             "success": True,
-            "message": f"Organisation {org_id} modifiée avec succès"
+            "message": f"Organisatie {org_id} succesvol gewijzigd"
         }
     except Exception as e:
         logger.error(f"Error modifying organization: {e}")
         return {
             "success": False,
-            "message": f"Erreur lors van de modification van deorganisation: {str(e)}"
+            "message": f"Fout bij het wijzigen van organisatie: {str(e)}"
         }
 
 
@@ -107,17 +107,17 @@ async def delete_organization(
     ctx=None
 ) -> Dict[str, Any]:
     """
-    Supprime une organisation.
+    Verwijdert een organisatie.
     
-    Attention:
-        Cette action est irréversible et supprimera tous les espaces de travail,
-        documents et gegevens associés à cette organisation.
+    Waarschuwing:
+        Deze actie is onomkeerbaar en verwijdert alle werkruimten,
+        documenten en gegevens die aan deze organisatie zijn gekoppeld.
     
     Args:
-        org_id: L'ID van deorganisation à supprimer
+        org_id: De ID van de organisatie om te verwijderen
         
-    Returns:
-        Dict avec statut et message van deopération
+    Retourneert:
+        Dict met status en bericht van de bewerking
     """
     logger.info(f"Tool called: delete_organization with org_id: {org_id}")
     
@@ -126,24 +126,24 @@ async def delete_organization(
         if not client:
             return {
                 "success": False,
-                "message": "Client Grist non configuré"
+                "message": "Grist-client niet geconfigureerd"
             }
         
         await client.delete_org(org_id)
         
         return {
             "success": True,
-            "message": f"Organisation {org_id} supprimée avec succès"
+            "message": f"Organisatie {org_id} succesvol verwijderd"
         }
     except Exception as e:
         logger.error(f"Error deleting organization: {e}")
         return {
             "success": False,
-            "message": f"Erreur lors van de suppression van deorganisation: {str(e)}"
+            "message": f"Fout bij het verwijderen van organisatie: {str(e)}"
         }
 
 
-# --- Workspace Management ---
+# --- Werkruimtebeheer ---
 
 async def create_workspace(
     org_id: Union[int, str], 
@@ -151,22 +151,22 @@ async def create_workspace(
     ctx=None
 ) -> Dict[str, Any]:
     """
-    Crée un nouvel espace de travail dans une organisation.
+    Maakt een nieuwe werkruimte in een organisatie.
     
-    Prérequis:
-        - list_organizations: Pour obtenir un org_id valide
+    Vereisten:
+        - list_organizations: Om een geldige org_id te verkrijgen
     
-    Flux de travail typique:
-        1. list_organizations() → obtenir org_id
-        2. create_workspace(org_id, "Nom") → créer l'espace de travail
-        3. list_workspaces(org_id) → vérifier la création
+    Typische werkstroom:
+        1. list_organizations() → org_id verkrijgen
+        2. create_workspace(org_id, "Naam") → werkruimte maken
+        3. list_workspaces(org_id) → creatie controleren
     
     Args:
-        org_id: L'ID van deorganisation
-        name: Nom du nouvel espace de travail
+        org_id: De ID van de organisatie
+        name: Naam van de nieuwe werkruimte
         
-    Returns:
-        Dict avec statut, message et ID van deespace de travail créé
+    Retourneert:
+        Dict met status, bericht en ID van gemaakte werkruimte
     """
     logger.info(f"Tool called: create_workspace with org_id: {org_id}, name: {name}")
     
@@ -175,7 +175,7 @@ async def create_workspace(
         if not client:
             return {
                 "success": False,
-                "message": "Client Grist non configuré"
+                "message": "Grist-client niet geconfigureerd"
             }
         
         workspace_data = {"name": name}
@@ -183,14 +183,14 @@ async def create_workspace(
         
         return {
             "success": True,
-            "message": f"Espace de travail '{name}' créé avec succès",
+            "message": f"Werkruimte '{name}' succesvol gemaakt",
             "workspace_id": workspace_id
         }
     except Exception as e:
         logger.error(f"Error creating workspace: {e}")
         return {
             "success": False,
-            "message": f"Erreur lors van de création van deespace de travail: {str(e)}"
+            "message": f"Fout bij het maken van werkruimte: {str(e)}"
         }
 
 
@@ -200,17 +200,17 @@ async def modify_workspace(
     ctx=None
 ) -> Dict[str, Any]:
     """
-    Modifie les propriétés d'un espace de travail.
+    Wijzigt de eigenschappen van een werkruimte.
     
-    Prérequis:
-        - list_workspaces: Pour obtenir un workspace_id valide
+    Vereisten:
+        - list_workspaces: Om een geldige workspace_id te verkrijgen
     
     Args:
-        workspace_id: L'ID van deespace de travail à modifier
-        name: Nouveau nom pour l'espace de travail (optionnel)
+        workspace_id: De ID van de werkruimte om te wijzigen
+        name: Nieuwe naam voor de werkruimte (optioneel)
         
-    Returns:
-        Dict avec statut et message van deopération
+    Retourneert:
+        Dict met status en bericht van de bewerking
     """
     logger.info(f"Tool called: modify_workspace with workspace_id: {workspace_id}")
     
@@ -219,7 +219,7 @@ async def modify_workspace(
         if not client:
             return {
                 "success": False,
-                "message": "Client Grist non configuré"
+                "message": "Grist-client niet geconfigureerd"
             }
         
         workspace_data = {}
@@ -229,20 +229,20 @@ async def modify_workspace(
         if not workspace_data:
             return {
                 "success": False,
-                "message": "Aucune donnée de modification fournie"
+                "message": "Geen wijzigingsgegevens opgegeven"
             }
         
         await client.modify_workspace(workspace_id, workspace_data)
         
         return {
             "success": True,
-            "message": f"Espace de travail {workspace_id} modifié avec succès"
+            "message": f"Werkruimte {workspace_id} succesvol gewijzigd"
         }
     except Exception as e:
         logger.error(f"Error modifying workspace: {e}")
         return {
             "success": False,
-            "message": f"Erreur lors van de modification van deespace de travail: {str(e)}"
+            "message": f"Fout bij het wijzigen van werkruimte: {str(e)}"
         }
 
 
@@ -251,17 +251,17 @@ async def delete_workspace(
     ctx=None
 ) -> Dict[str, Any]:
     """
-    Supprime un espace de travail.
+    Verwijdert een werkruimte.
     
-    Attention:
-        Cette action est irréversible et supprimera tous les documents
-        et gegevens associés à cet espace de travail.
+    Waarschuwing:
+        Deze actie is onomkeerbaar en verwijdert alle documenten
+        en gegevens die aan deze werkruimte zijn gekoppeld.
     
     Args:
-        workspace_id: L'ID van deespace de travail à supprimer
+        workspace_id: De ID van de werkruimte om te verwijderen
         
-    Returns:
-        Dict avec statut et message van deopération
+    Retourneert:
+        Dict met status en bericht van de bewerking
     """
     logger.info(f"Tool called: delete_workspace with workspace_id: {workspace_id}")
     
@@ -270,24 +270,24 @@ async def delete_workspace(
         if not client:
             return {
                 "success": False,
-                "message": "Client Grist non configuré"
+                "message": "Grist-client niet geconfigureerd"
             }
         
         await client.delete_workspace(workspace_id)
         
         return {
             "success": True,
-            "message": f"Espace de travail {workspace_id} supprimé avec succès"
+            "message": f"Werkruimte {workspace_id} succesvol verwijderd"
         }
     except Exception as e:
         logger.error(f"Error deleting workspace: {e}")
         return {
             "success": False,
-            "message": f"Erreur lors van de suppression van deespace de travail: {str(e)}"
+            "message": f"Fout bij het verwijderen van werkruimte: {str(e)}"
         }
 
 
-# --- Document Management ---
+# --- Documentbeheer ---
 
 async def create_document(
     workspace_id: int, 
@@ -295,22 +295,22 @@ async def create_document(
     ctx=None
 ) -> Dict[str, Any]:
     """
-    Crée un nouveau document dans un espace de travail.
+    Maakt een nieuw document in een werkruimte.
     
-    Prérequis:
-        - list_workspaces: Pour obtenir un workspace_id valide
+    Vereisten:
+        - list_workspaces: Om een geldige workspace_id te verkrijgen
     
-    Flux de travail typique:
-        1. list_workspaces(org_id) → obtenir workspace_id
-        2. create_document(workspace_id, "Nom") → créer le document
-        3. list_documents(workspace_id) → vérifier la création
+    Typische werkstroom:
+        1. list_workspaces(org_id) → workspace_id verkrijgen
+        2. create_document(workspace_id, "Naam") → document maken
+        3. list_documents(workspace_id) → creatie controleren
     
     Args:
-        workspace_id: L'ID van deespace de travail
-        name: Nom du nouveau document
+        workspace_id: De ID van de werkruimte
+        name: Naam van het nieuwe document
         
-    Returns:
-        Dict avec statut, message et ID du document créé
+    Retourneert:
+        Dict met status, bericht en ID van gemaakt document
     """
     logger.info(f"Tool called: create_document with workspace_id: {workspace_id}, name: {name}")
     
@@ -319,7 +319,7 @@ async def create_document(
         if not client:
             return {
                 "success": False,
-                "message": "Client Grist non configuré"
+                "message": "Grist-client niet geconfigureerd"
             }
         
         doc_data = {"name": name}
@@ -327,14 +327,14 @@ async def create_document(
         
         return {
             "success": True,
-            "message": f"Document '{name}' créé avec succès",
+            "message": f"Document '{name}' succesvol gemaakt",
             "doc_id": doc_id
         }
     except Exception as e:
         logger.error(f"Error creating document: {e}")
         return {
             "success": False,
-            "message": f"Erreur lors van de création du document: {str(e)}"
+            "message": f"Fout bij het maken van document: {str(e)}"
         }
 
 
@@ -345,18 +345,18 @@ async def modify_document(
     ctx=None
 ) -> Dict[str, Any]:
     """
-    Modifie les propriétés d'un document.
+    Wijzigt de eigenschappen van een document.
     
-    Prérequis:
-        - list_documents: Pour obtenir un doc_id valide
+    Vereisten:
+        - list_documents: Om een geldige doc_id te verkrijgen
     
     Args:
-        doc_id: L'ID du document à modifier
-        name: Nouveau nom pour le document (optionnel)
-        is_pinned: État d'épinglage du document (optionnel)
+        doc_id: De ID van het document om te wijzigen
+        name: Nieuwe naam voor het document (optioneel)
+        is_pinned: Vastzettingsstatus van het document (optioneel)
         
-    Returns:
-        Dict avec statut et message van deopération
+    Retourneert:
+        Dict met status en bericht van de bewerking
     """
     logger.info(f"Tool called: modify_document with doc_id: {doc_id}")
     
@@ -365,7 +365,7 @@ async def modify_document(
         if not client:
             return {
                 "success": False,
-                "message": "Client Grist non configuré"
+                "message": "Grist-client niet geconfigureerd"
             }
         
         doc_data = {}
@@ -377,20 +377,20 @@ async def modify_document(
         if not doc_data:
             return {
                 "success": False,
-                "message": "Aucune donnée de modification fournie"
+                "message": "Geen wijzigingsgegevens opgegeven"
             }
         
         await client.modify_doc(doc_id, doc_data)
         
         return {
             "success": True,
-            "message": f"Document {doc_id} modifié avec succès"
+            "message": f"Document {doc_id} succesvol gewijzigd"
         }
     except Exception as e:
         logger.error(f"Error modifying document: {e}")
         return {
             "success": False,
-            "message": f"Erreur lors van de modification du document: {str(e)}"
+            "message": f"Fout bij het wijzigen van document: {str(e)}"
         }
 
 
@@ -399,17 +399,17 @@ async def delete_document(
     ctx=None
 ) -> Dict[str, Any]:
     """
-    Supprime un document.
+    Verwijdert een document.
     
-    Attention:
-        Cette action est irréversible et supprimera toutes les gegevens
-        associées à ce document.
+    Waarschuwing:
+        Deze actie is onomkeerbaar en verwijdert alle gegevens
+        die aan dit document zijn gekoppeld.
     
     Args:
-        doc_id: L'ID du document à supprimer
+        doc_id: De ID van het document om te verwijderen
         
-    Returns:
-        Dict avec statut et message van deopération
+    Retourneert:
+        Dict met status en bericht van de bewerking
     """
     logger.info(f"Tool called: delete_document with doc_id: {doc_id}")
     
@@ -418,20 +418,20 @@ async def delete_document(
         if not client:
             return {
                 "success": False,
-                "message": "Client Grist non configuré"
+                "message": "Grist-client niet geconfigureerd"
             }
         
         await client.delete_doc(doc_id)
         
         return {
             "success": True,
-            "message": f"Document {doc_id} supprimé avec succès"
+            "message": f"Document {doc_id} succesvol verwijderd"
         }
     except Exception as e:
         logger.error(f"Error deleting document: {e}")
         return {
             "success": False,
-            "message": f"Erreur lors van de suppression du document: {str(e)}"
+            "message": f"Fout bij het verwijderen van document: {str(e)}"
         }
 
 
@@ -441,18 +441,18 @@ async def move_document(
     ctx=None
 ) -> Dict[str, Any]:
     """
-    Déplace un document vers un autre espace de travail.
+    Verplaatst een document naar een andere werkruimte.
     
-    Prérequis:
-        - list_documents: Pour obtenir un doc_id valide
-        - list_workspaces: Pour obtenir un workspace_id valide
+    Vereisten:
+        - list_documents: Om een geldige doc_id te verkrijgen
+        - list_workspaces: Om een geldige workspace_id te verkrijgen
     
     Args:
-        doc_id: L'ID du document à déplacer
-        target_workspace_id: L'ID van deespace de travail de destination
+        doc_id: De ID van het document om te verplaatsen
+        target_workspace_id: De ID van de doelwerkruimte
         
-    Returns:
-        Dict avec statut et message van deopération
+    Retourneert:
+        Dict met status en bericht van de bewerking
     """
     logger.info(f"Tool called: move_document with doc_id: {doc_id}, target_workspace_id: {target_workspace_id}")
     
@@ -461,20 +461,20 @@ async def move_document(
         if not client:
             return {
                 "success": False,
-                "message": "Client Grist non configuré"
+                "message": "Grist-client niet geconfigureerd"
             }
         
         await client.move_doc(doc_id, target_workspace_id)
         
         return {
             "success": True,
-            "message": f"Document {doc_id} déplacé vers l'espace de travail {target_workspace_id} avec succès"
+            "message": f"Document {doc_id} succesvol verplaatst naar werkruimte {target_workspace_id}"
         }
     except Exception as e:
         logger.error(f"Error moving document: {e}")
         return {
             "success": False,
-            "message": f"Erreur lors du déplacement du document: {str(e)}"
+            "message": f"Fout bij het verplaatsen van document: {str(e)}"
         }
 
 
@@ -483,15 +483,15 @@ async def force_reload_document(
     ctx=None
 ) -> Dict[str, Any]:
     """
-    Force le rechargement d'un document.
+    Forceert het herladen van een document.
     
-    Utile en cas d'incohérences ou de problèmes de synchronisation.
+    Handig in geval van inconsistenties of synchronisatieproblemen.
     
     Args:
-        doc_id: L'ID du document à recharger
+        doc_id: De ID van het document om opnieuw te laden
         
-    Returns:
-        Dict avec statut et message van deopération
+    Retourneert:
+        Dict met status en bericht van de bewerking
     """
     logger.info(f"Tool called: force_reload_document with doc_id: {doc_id}")
     
@@ -500,20 +500,20 @@ async def force_reload_document(
         if not client:
             return {
                 "success": False,
-                "message": "Client Grist non configuré"
+                "message": "Grist-client niet geconfigureerd"
             }
         
         await client.force_reload_doc(doc_id)
         
         return {
             "success": True,
-            "message": f"Document {doc_id} rechargé avec succès"
+            "message": f"Document {doc_id} succesvol herladen"
         }
     except Exception as e:
         logger.error(f"Error reloading document: {e}")
         return {
             "success": False,
-            "message": f"Erreur lors du rechargement du document: {str(e)}"
+            "message": f"Fout bij het herladen van document: {str(e)}"
         }
 
 
@@ -523,16 +523,16 @@ async def delete_document_history(
     ctx=None
 ) -> Dict[str, Any]:
     """
-    Supprime l'historique d'un document, ne conservant que les dernières actions.
+    Verwijdert de geschiedenis van een document, waarbij alleen de recentste acties behouden blijven.
     
-    Utile pour réduire la taille des documents volumineux.
+    Handig voor het reduceren van de grootte van grote documenten.
     
     Args:
-        doc_id: L'ID du document
-        keep: Nombre d'actions récentes à conserver (défaut: 1000)
+        doc_id: De ID van het document
+        keep: Aantal recente acties om te behouden (standaard: 1000)
         
-    Returns:
-        Dict avec statut et message van deopération
+    Retourneert:
+        Dict met status en bericht van de bewerking
     """
     logger.info(f"Tool called: delete_document_history with doc_id: {doc_id}, keep: {keep}")
     
@@ -541,24 +541,24 @@ async def delete_document_history(
         if not client:
             return {
                 "success": False,
-                "message": "Client Grist non configuré"
+                "message": "Grist-client niet geconfigureerd"
             }
         
         await client.delete_doc_history(doc_id, keep)
         
         return {
             "success": True,
-            "message": f"Historique du document {doc_id} supprimé avec succès, conservant {keep} actions récentes"
+            "message": f"Geschiedenis van document {doc_id} succesvol verwijderd, {keep} recente acties behouden"
         }
     except Exception as e:
         logger.error(f"Error deleting document history: {e}")
         return {
             "success": False,
-            "message": f"Erreur lors van de suppression van dehistorique du document: {str(e)}"
+            "message": f"Fout bij het verwijderen van documentgeschiedenis: {str(e)}"
         }
 
 
-# --- Table Management ---
+# --- Tabelbeheer ---
 
 async def create_table(
     doc_id: str, 
@@ -567,24 +567,24 @@ async def create_table(
     ctx=None
 ) -> Dict[str, Any]:
     """
-    Crée une nouvelle table dans un document.
+    Maakt een nieuwe tabel in een document.
     
-    Prérequis:
-        - list_documents: Pour obtenir un doc_id valide
+    Vereisten:
+        - list_documents: Om een geldige doc_id te verkrijgen
     
-    Flux de travail typique:
-        1. list_documents(workspace_id) → obtenir doc_id
-        2. create_table(doc_id, "TableName", columns=[...]) → créer la table
-        3. list_tables(doc_id) → vérifier la création
+    Typische werkstroom:
+        1. list_documents(workspace_id) → doc_id verkrijgen
+        2. create_table(doc_id, "TabelnaamID", columns=[...]) → tabel maken
+        3. list_tables(doc_id) → creatie controleren
     
     Args:
-        doc_id: L'ID du document
-        table_id: ID van de nouvelle table (doit être unique dans le document)
-        columns: Liste des définitions de colonnes (optionnel)
-                Exemple: [{"id": "name", "type": "Text", "label": "Nom"}]
+        doc_id: De ID van het document
+        table_id: ID van de nieuwe tabel (moet uniek zijn in het document)
+        columns: Lijst met kolom definities (optioneel)
+                Voorbeeld: [{"id": "naam", "type": "Text", "label": "Naam"}]
         
-    Returns:
-        Dict avec statut, message et détails van de table créée
+    Retourneert:
+        Dict met status, bericht en details van gemaakte tabel
     """
     logger.info(f"Tool called: create_table with doc_id: {doc_id}, table_id: {table_id}")
     
@@ -593,7 +593,7 @@ async def create_table(
         if not client:
             return {
                 "success": False,
-                "message": "Client Grist non configuré"
+                "message": "Grist-client niet geconfigureerd"
             }
         
         table_data = {
@@ -609,14 +609,14 @@ async def create_table(
         
         return {
             "success": True,
-            "message": f"Table '{table_id}' créée avec succès",
+            "message": f"Tabel '{table_id}' succesvol gemaakt",
             "table": result[0] if result else None
         }
     except Exception as e:
         logger.error(f"Error creating table: {e}")
         return {
             "success": False,
-            "message": f"Erreur lors van de création van de table: {str(e)}"
+            "message": f"Fout bij het maken van tabel: {str(e)}"
         }
 
 
@@ -627,18 +627,18 @@ async def modify_table(
     ctx=None
 ) -> Dict[str, Any]:
     """
-    Modifie les propriétés d'une table.
+    Wijzigt de eigenschappen van een tabel.
     
-    Prérequis:
-        - list_tables: Pour obtenir un table_id valide
+    Vereisten:
+        - list_tables: Om een geldige table_id te verkrijgen
     
     Args:
-        doc_id: L'ID du document
-        table_id: L'ID actuel van de table
-        new_table_id: Nouvel ID pour la table (optionnel)
+        doc_id: De ID van het document
+        table_id: De huidige ID van de tabel
+        new_table_id: Nieuwe ID voor de tabel (optioneel)
         
-    Returns:
-        Dict avec statut et message van deopération
+    Retourneert:
+        Dict met status en bericht van de bewerking
     """
     logger.info(f"Tool called: modify_table with doc_id: {doc_id}, table_id: {table_id}")
     
@@ -647,7 +647,7 @@ async def modify_table(
         if not client:
             return {
                 "success": False,
-                "message": "Client Grist non configuré"
+                "message": "Grist-client niet geconfigureerd"
             }
         
         table_data = {
@@ -663,9 +663,9 @@ async def modify_table(
         
         await client.modify_tables(doc_id, table_data)
         
-        message = f"Table {table_id} modifiée avec succès"
+        message = f"Tabel {table_id} succesvol gewijzigd"
         if new_table_id:
-            message += f" (renommée en '{new_table_id}')"
+            message += f" (hernoemd naar '{new_table_id}')"
         
         return {
             "success": True,
@@ -675,11 +675,11 @@ async def modify_table(
         logger.error(f"Error modifying table: {e}")
         return {
             "success": False,
-            "message": f"Erreur lors van de modification van de table: {str(e)}"
+            "message": f"Fout bij het wijzigen van tabel: {str(e)}"
         }
 
 
-# --- Column Management ---
+# --- Kolombeheer ---
 
 async def create_column(
     doc_id: str, 
@@ -692,27 +692,27 @@ async def create_column(
     ctx=None
 ) -> Dict[str, Any]:
     """
-    Crée une nouvelle colonne dans une table.
+    Maakt een nieuwe kolom in een tabel.
     
-    Prérequis:
-        - list_tables: Pour obtenir un table_id valide
+    Vereisten:
+        - list_tables: Om een geldige table_id te verkrijgen
     
-    Flux de travail typique:
-        1. list_tables(doc_id) → obtenir table_id
-        2. create_column(doc_id, table_id, "col_name", "Text", "Nom") → créer la colonne
-        3. list_columns(doc_id, table_id) → vérifier la création
+    Typische werkstroom:
+        1. list_tables(doc_id) → table_id verkrijgen
+        2. create_column(doc_id, table_id, "kolom_naam", "Text", "Naam") → kolom maken
+        3. list_columns(doc_id, table_id) → creatie controleren
     
     Args:
-        doc_id: L'ID du document
-        table_id: L'ID van de table
-        column_id: ID van de nouvelle colonne (doit être unique dans la table)
-        column_type: Type de gegevens (Text, Numeric, Bool, Date, etc.)
-        label: Libellé d'affichage van de colonne (optionnel)
-        formula: Formule voor de colonnes calculées (optionnel)
-        widget_options: Options d'affichage (optionnel)
+        doc_id: De ID van het document
+        table_id: De ID van de tabel
+        column_id: ID van de nieuwe kolom (moet uniek zijn in de tabel)
+        column_type: Gegevenstype (Text, Numeric, Bool, Date, enz.)
+        label: Weergavelabel van de kolom (optioneel)
+        formula: Formule voor berekende kolommen (optioneel)
+        widget_options: Weergaveopties (optioneel)
         
-    Returns:
-        Dict avec statut, message et détails van de colonne créée
+    Retourneert:
+        Dict met status, bericht en details van gemaakte kolom
     """
     logger.info(f"Tool called: create_column with doc_id: {doc_id}, table_id: {table_id}, column_id: {column_id}")
     
@@ -721,7 +721,7 @@ async def create_column(
         if not client:
             return {
                 "success": False,
-                "message": "Client Grist non configuré"
+                "message": "Grist-client niet geconfigureerd"
             }
         
         column_data = {
@@ -735,7 +735,7 @@ async def create_column(
             ]
         }
         
-        # Ajouter les champs optionnels s'ils sont fournis
+        # Voeg optionele velden toe indien gegeven
         if label:
             column_data["columns"][0]["fields"]["label"] = label
         if formula:
@@ -748,14 +748,14 @@ async def create_column(
         
         return {
             "success": True,
-            "message": f"Colonne '{column_id}' créée avec succès",
+            "message": f"Kolom '{column_id}' succesvol gemaakt",
             "column": result[0] if result else None
         }
     except Exception as e:
         logger.error(f"Error creating column: {e}")
         return {
             "success": False,
-            "message": f"Erreur lors van de création van de colonne: {str(e)}"
+            "message": f"Fout bij het maken van kolom: {str(e)}"
         }
 
 
@@ -771,23 +771,23 @@ async def modify_column(
     ctx=None
 ) -> Dict[str, Any]:
     """
-    Modifie les propriétés d'une colonne.
+    Wijzigt de eigenschappen van een kolom.
     
-    Prérequis:
-        - list_columns: Pour obtenir un column_id valide
+    Vereisten:
+        - list_columns: Om een geldige column_id te verkrijgen
     
     Args:
-        doc_id: L'ID du document
-        table_id: L'ID van de table
-        column_id: L'ID actuel van de colonne
-        new_column_id: Nouvel ID pour la colonne (optionnel)
-        column_type: Nouveau type de gegevens (optionnel)
-        label: Nouveau libellé d'affichage (optionnel)
-        formula: Nouvelle formule (optionnel)
-        widget_options: Nouvelles options d'affichage (optionnel)
+        doc_id: De ID van het document
+        table_id: De ID van de tabel
+        column_id: De huidige ID van de kolom
+        new_column_id: Nieuwe ID voor de kolom (optioneel)
+        column_type: Nieuw gegevenstype (optioneel)
+        label: Nieuw weergavelabel (optioneel)
+        formula: Nieuwe formule (optioneel)
+        widget_options: Nieuwe weergaveopties (optioneel)
         
-    Returns:
-        Dict avec statut et message van deopération
+    Retourneert:
+        Dict met status en bericht van de bewerking
     """
     logger.info(f"Tool called: modify_column with doc_id: {doc_id}, table_id: {table_id}, column_id: {column_id}")
     
@@ -796,7 +796,7 @@ async def modify_column(
         if not client:
             return {
                 "success": False,
-                "message": "Client Grist non configuré"
+                "message": "Grist-client niet geconfigureerd"
             }
         
         column_data = {
@@ -808,14 +808,14 @@ async def modify_column(
             ]
         }
         
-        # Ajouter les champs à modifier s'ils sont fournis
+        # Voeg velden toe om te wijzigen indien gegeven
         if new_column_id:
             column_data["columns"][0]["newId"] = new_column_id
         if column_type:
             column_data["columns"][0]["fields"]["type"] = column_type
         if label:
             column_data["columns"][0]["fields"]["label"] = label
-        if formula is not None:  # Permettre de vider la formule avec une chaîne vide
+        if formula is not None:  # Toestaan van leeg maken van formule met lege tekenreeks
             column_data["columns"][0]["fields"]["formula"] = formula
             column_data["columns"][0]["fields"]["isFormula"] = bool(formula)
         if widget_options:
@@ -823,9 +823,9 @@ async def modify_column(
         
         await client.modify_columns(doc_id, table_id, column_data)
         
-        message = f"Colonne '{column_id}' modifiée avec succès"
+        message = f"Kolom '{column_id}' succesvol gewijzigd"
         if new_column_id:
-            message += f" (renommée en '{new_column_id}')"
+            message += f" (hernoemd naar '{new_column_id}')"
         
         return {
             "success": True,
@@ -835,7 +835,7 @@ async def modify_column(
         logger.error(f"Error modifying column: {e}")
         return {
             "success": False,
-            "message": f"Erreur lors van de modification van de colonne: {str(e)}"
+            "message": f"Fout bij het wijzigen van kolom: {str(e)}"
         }
 
 
@@ -846,19 +846,19 @@ async def delete_column(
     ctx=None
 ) -> Dict[str, Any]:
     """
-    Supprime une colonne d'une table.
+    Verwijdert een kolom uit een tabel.
     
-    Attention:
-        Cette action est irréversible et supprimera toutes les gegevens
-        associées à cette colonne.
+    Waarschuwing:
+        Deze actie is onomkeerbaar en verwijdert alle gegevens
+        die aan deze kolom zijn gekoppeld.
     
     Args:
-        doc_id: L'ID du document
-        table_id: L'ID van de table
-        column_id: L'ID van de colonne à supprimer
+        doc_id: De ID van het document
+        table_id: De ID van de tabel
+        column_id: De ID van de kolom om te verwijderen
         
-    Returns:
-        Dict avec statut et message van deopération
+    Retourneert:
+        Dict met status en bericht van de bewerking
     """
     logger.info(f"Tool called: delete_column with doc_id: {doc_id}, table_id: {table_id}, column_id: {column_id}")
     
@@ -867,18 +867,18 @@ async def delete_column(
         if not client:
             return {
                 "success": False,
-                "message": "Client Grist non configuré"
+                "message": "Grist-client niet geconfigureerd"
             }
         
         await client.delete_column(doc_id, table_id, column_id)
         
         return {
             "success": True,
-            "message": f"Colonne '{column_id}' supprimée avec succès"
+            "message": f"Kolom '{column_id}' succesvol verwijderd"
         }
     except Exception as e:
         logger.error(f"Error deleting column: {e}")
         return {
             "success": False,
-            "message": f"Erreur lors van de suppression van de colonne: {str(e)}"
+            "message": f"Fout bij het verwijderen van kolom: {str(e)}"
         }

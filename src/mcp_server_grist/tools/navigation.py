@@ -1,8 +1,8 @@
 """
-Outils de navigation pour l'API Grist.
+Navigatietools voor de Grist API.
 
-Ce module contient des outils MCP pour naviguer dans la structure hiérarchique de Grist:
-organisations, espaces de travail, documents, tables, colonnes et enregistrements.
+Deze module bevat MCP-tools om te navigeren door de hiërarchische structuur van Grist:
+organisaties, werkruimten, documenten, tabellen, kolommen en records.
 """
 
 import logging
@@ -11,17 +11,17 @@ from typing import Any, Dict, List, Optional, Union
 from ..client import get_client
 from ..models import MCP_Response
 
-# Configurer le logger
+# Configureer de logger
 logger = logging.getLogger("grist_mcp_server")
 
 def register_navigation_tools(mcp_server):
     """
-    Enregistre tous les outils de navigation sur le serveur MCP.
+    Registreert alle navigatietools op de MCP-server.
     
     Args:
-        mcp_server: L'instance du serveur MCP sur laquelle enregistrer les outils.
+        mcp_server: Het exemplaar van de MCP-server waarop de tools moeten worden geregistreerd.
     """
-    # Enregistrement des outils sur le serveur MCP
+    # Registratie van tools op de MCP-server
     mcp_server.tool()(list_organizations)
     mcp_server.tool()(describe_organization)
     mcp_server.tool()(list_workspaces)
@@ -36,20 +36,20 @@ def register_navigation_tools(mcp_server):
 
 async def list_organizations(ctx) -> Dict[str, Any]:
     """
-    Liste toutes les organisations Grist accessibles.
+    Geeft een lijst met alle toegankelijke Grist-organisaties.
     
-    Prérequis:
-        Aucun - ce tool est le point d'entrée principal pour la navigation.
+    Vereisten:
+        Geen - deze tool is het hoofdingangspoint voor navigatie.
     
-    Flux de travail typique:
-        1. list_organizations() → obtenir tous les org_id disponibles
-        2. list_workspaces(org_id) → explorer les espaces de travail
+    Typische werkstroom:
+        1. list_organizations() → alle beschikbare org_id's ophalen
+        2. list_workspaces(org_id) → werkruimten verkennen
     
-    Returns:
-        Dict avec:
-            - success (bool): Indique si l'opération a réussi
-            - message (str): Message de succès ou d'fout
-            - organizations (List): Liste des organisations disponibles
+    Retourneert:
+        Dict met:
+            - success (bool): Geeft aan of de bewerking is geslaagd
+            - message (str): Bericht van succes of fout
+            - organizations (List): Lijst met beschikbare organisaties
     """
     logger.info("Tool called: list_organizations")
     
@@ -58,7 +58,7 @@ async def list_organizations(ctx) -> Dict[str, Any]:
         if not client:
             return {
                 "success": False,
-                "message": "Client Grist non configuré",
+                "message": "Grist-client niet geconfigureerd",
                 "organizations": []
             }
         
@@ -80,23 +80,23 @@ async def list_organizations(ctx) -> Dict[str, Any]:
 
 async def describe_organization(org_id: Union[int, str], ctx) -> Dict[str, Any]:
     """
-    Obtient des informations détaillées sur une organisation spécifique.
+    Haalt gedetailleerde informatie over een specifieke organisatie op.
     
-    Prérequis:
-        - list_organizations: Pour obtenir un org_id valide
+    Vereisten:
+        - list_organizations: Om een geldige org_id te verkrijgen
     
-    Flux de travail typique:
-        1. list_organizations() → identifier l'organisation
-        2. describe_organization(org_id) → obtenir les détails
+    Typische werkstroom:
+        1. list_organizations() → organisatie identificeren
+        2. describe_organization(org_id) → details ophalen
     
     Args:
-        org_id: L'ID van deorganisation à décrire
+        org_id: De ID van de organisatie om te beschrijven
         
-    Returns:
-        Dict avec:
-            - success (bool): Indique si l'opération a réussi
-            - message (str): Message de succès ou d'fout
-            - organization (Dict): Détails van deorganisation
+    Retourneert:
+        Dict met:
+            - success (bool): Geeft aan of de bewerking is geslaagd
+            - message (str): Bericht van succes of fout
+            - organization (Dict): Details van de organisatie
     """
     logger.info(f"Tool called: describe_organization with org_id: {org_id}")
     
@@ -105,7 +105,7 @@ async def describe_organization(org_id: Union[int, str], ctx) -> Dict[str, Any]:
         if not client:
             return {
                 "success": False,
-                "message": "Client Grist non configuré"
+                "message": "Grist-client niet geconfigureerd"
             }
         
         org_details = await client.describe_org(org_id)
@@ -125,29 +125,29 @@ async def describe_organization(org_id: Union[int, str], ctx) -> Dict[str, Any]:
 
 async def list_workspaces(org_id: Union[int, str], ctx) -> Dict[str, Any]:
     """
-    Liste tous les espaces de travail dans une organisation Grist.
+    Geeft een lijst met alle werkruimten in een Grist-organisatie.
     
-    Prérequis:
-        - list_organizations: Pour obtenir un org_id valide
+    Vereisten:
+        - list_organizations: Om een geldige org_id te verkrijgen
         
-    Flux de travail typique:
-        1. list_organizations() → choisir org_id
-        2. list_workspaces(org_id) → obtenir workspace_id
-        3. list_documents(workspace_id) → naviguer dans les documents
+    Typische werkstroom:
+        1. list_organizations() → org_id kiezen
+        2. list_workspaces(org_id) → workspace_id ophalen
+        3. list_documents(workspace_id) → navigeren in documenten
     
-    Voir aussi:
-        - create_workspace: Pour créer un nouvel espace de travail
-        - describe_workspace: Pour obtenir les détails d'un workspace
-        - modify_workspace_access: Pour gérer les permissions
+    Zie ook:
+        - create_workspace: Voor het maken van een nieuwe werkruimte
+        - describe_workspace: Om werkruimtedetails op te halen
+        - modify_workspace_access: Voor het beheren van machtigingen
     
     Args:
-        org_id: L'ID van deorganisation (entier ou sous-domaine string)
+        org_id: De ID van de organisatie (geheel getal of subdomein tekenreeks)
         
-    Returns:
-        Dict avec:
-            - success (bool): Indique si l'opération a réussi
-            - message (str): Message de succès ou d'fout
-            - workspaces (List): Liste des espaces de travail
+    Retourneert:
+        Dict met:
+            - success (bool): Geeft aan of de bewerking is geslaagd
+            - message (str): Bericht van succes of fout
+            - workspaces (List): Lijst met werkruimten
     """
     logger.info(f"Tool called: list_workspaces with org_id: {org_id}")
     
@@ -156,7 +156,7 @@ async def list_workspaces(org_id: Union[int, str], ctx) -> Dict[str, Any]:
         if not client:
             return {
                 "success": False,
-                "message": "Client Grist non configuré",
+                "message": "Grist-client niet geconfigureerd",
                 "workspaces": []
             }
         
@@ -178,24 +178,24 @@ async def list_workspaces(org_id: Union[int, str], ctx) -> Dict[str, Any]:
 
 async def describe_workspace(workspace_id: int, ctx) -> Dict[str, Any]:
     """
-    Obtient des informations détaillées sur un espace de travail spécifique.
+    Haalt gedetailleerde informatie over een specifieke werkruimte op.
     
-    Prérequis:
-        - list_workspaces: Pour obtenir un workspace_id valide
+    Vereisten:
+        - list_workspaces: Om een geldige workspace_id te verkrijgen
     
-    Flux de travail typique:
-        1. list_organizations() → identifier l'organisation
-        2. list_workspaces(org_id) → identifier l'espace de travail
-        3. describe_workspace(workspace_id) → obtenir les détails
+    Typische werkstroom:
+        1. list_organizations() → organisatie identificeren
+        2. list_workspaces(org_id) → werkruimte identificeren
+        3. describe_workspace(workspace_id) → details ophalen
     
     Args:
-        workspace_id: L'ID van deespace de travail à décrire
+        workspace_id: De ID van de werkruimte om te beschrijven
         
-    Returns:
-        Dict avec:
-            - success (bool): Indique si l'opération a réussi
-            - message (str): Message de succès ou d'fout
-            - workspace (Dict): Détails van deespace de travail
+    Retourneert:
+        Dict met:
+            - success (bool): Geeft aan of de bewerking is geslaagd
+            - message (str): Bericht van succes of fout
+            - workspace (Dict): Details van de werkruimte
     """
     logger.info(f"Tool called: describe_workspace with workspace_id: {workspace_id}")
     
@@ -204,7 +204,7 @@ async def describe_workspace(workspace_id: int, ctx) -> Dict[str, Any]:
         if not client:
             return {
                 "success": False,
-                "message": "Client Grist non configuré"
+                "message": "Grist-client niet geconfigureerd"
             }
         
         workspace_details = await client.describe_workspace(workspace_id)
@@ -224,29 +224,29 @@ async def describe_workspace(workspace_id: int, ctx) -> Dict[str, Any]:
 
 async def list_documents(workspace_id: int, ctx) -> Dict[str, Any]:
     """
-    Liste tous les documents dans un espace de travail Grist.
+    Geeft een lijst met alle documenten in een Grist-werkruimte.
     
-    Prérequis:
-        - list_workspaces: Pour obtenir un workspace_id valide
+    Vereisten:
+        - list_workspaces: Om een geldige workspace_id te verkrijgen
         
-    Flux de travail typique:
-        1. list_workspaces(org_id) → obtenir workspace_id
-        2. list_documents(workspace_id) → obtenir doc_id
-        3. list_tables(doc_id) → explorer les tables du document
+    Typische werkstroom:
+        1. list_workspaces(org_id) → workspace_id ophalen
+        2. list_documents(workspace_id) → doc_id ophalen
+        3. list_tables(doc_id) → tabellen van het document verkennen
     
-    Voir aussi:
-        - create_document: Pour créer un nouveau document
-        - describe_document: Pour obtenir les détails d'un document
-        - modify_document_access: Pour gérer les permissions
+    Zie ook:
+        - create_document: Voor het maken van een nieuw document
+        - describe_document: Om documentdetails op te halen
+        - modify_document_access: Voor het beheren van machtigingen
     
     Args:
-        workspace_id: L'ID van deespace de travail
+        workspace_id: De ID van de werkruimte
         
-    Returns:
-        Dict avec:
-            - success (bool): Indique si l'opération a réussi
-            - message (str): Message de succès ou d'fout
-            - documents (List): Liste des documents
+    Retourneert:
+        Dict met:
+            - success (bool): Geeft aan of de bewerking is geslaagd
+            - message (str): Bericht van succes of fout
+            - documents (List): Lijst met documenten
     """
     logger.info(f"Tool called: list_documents with workspace_id: {workspace_id}")
     
@@ -255,7 +255,7 @@ async def list_documents(workspace_id: int, ctx) -> Dict[str, Any]:
         if not client:
             return {
                 "success": False,
-                "message": "Client Grist non configuré",
+                "message": "Grist-client niet geconfigureerd",
                 "documents": []
             }
         
@@ -277,23 +277,23 @@ async def list_documents(workspace_id: int, ctx) -> Dict[str, Any]:
 
 async def describe_document(doc_id: str, ctx) -> Dict[str, Any]:
     """
-    Obtient des informations détaillées sur un document spécifique.
+    Haalt gedetailleerde informatie over een specifiek document op.
     
-    Prérequis:
-        - list_documents: Pour obtenir un doc_id valide
+    Vereisten:
+        - list_documents: Om een geldige doc_id te verkrijgen
     
-    Flux de travail typique:
-        1. list_documents(workspace_id) → identifier le document
-        2. describe_document(doc_id) → obtenir les détails complets
+    Typische werkstroom:
+        1. list_documents(workspace_id) → document identificeren
+        2. describe_document(doc_id) → volledige details ophalen
     
     Args:
-        doc_id: L'ID du document à décrire
+        doc_id: De ID van het document om te beschrijven
         
-    Returns:
-        Dict avec:
-            - success (bool): Indique si l'opération a réussi
-            - message (str): Message de succès ou d'fout
-            - document (Dict): Détails du document
+    Retourneert:
+        Dict met:
+            - success (bool): Geeft aan of de bewerking is geslaagd
+            - message (str): Bericht van succes of fout
+            - document (Dict): Details van het document
     """
     logger.info(f"Tool called: describe_document with doc_id: {doc_id}")
     
@@ -302,7 +302,7 @@ async def describe_document(doc_id: str, ctx) -> Dict[str, Any]:
         if not client:
             return {
                 "success": False,
-                "message": "Client Grist non configuré"
+                "message": "Grist-client niet geconfigureerd"
             }
         
         document_details = await client.describe_doc(doc_id)
@@ -322,28 +322,28 @@ async def describe_document(doc_id: str, ctx) -> Dict[str, Any]:
 
 async def list_tables(doc_id: str, ctx) -> Dict[str, Any]:
     """
-    Liste toutes les tables dans un document Grist.
+    Geeft een lijst met alle tabellen in een Grist-document.
     
-    Prérequis:
-        - list_documents: Pour obtenir un doc_id valide
+    Vereisten:
+        - list_documents: Om een geldige doc_id te verkrijgen
         
-    Flux de travail typique:
-        1. list_documents(workspace_id) → obtenir doc_id
-        2. list_tables(doc_id) → obtenir table_id
-        3. list_columns(doc_id, table_id) → explorer la structure
+    Typische werkstroom:
+        1. list_documents(workspace_id) → doc_id ophalen
+        2. list_tables(doc_id) → table_id ophalen
+        3. list_columns(doc_id, table_id) → structuur verkennen
     
-    Voir aussi:
-        - create_table: Pour créer une nouvelle table
-        - filter_sql_query: Pour requêter les gegevens d'une table
+    Zie ook:
+        - create_table: Voor het maken van een nieuwe tabel
+        - filter_sql_query: Voor het opvragen van tabelgegevens
     
     Args:
-        doc_id: L'ID du document
+        doc_id: De ID van het document
         
-    Returns:
-        Dict avec:
-            - success (bool): Indique si l'opération a réussi
-            - message (str): Message de succès ou d'fout
-            - tables (List): Liste des tables
+    Retourneert:
+        Dict met:
+            - success (bool): Geeft aan of de bewerking is geslaagd
+            - message (str): Bericht van succes of fout
+            - tables (List): Lijst met tabellen
     """
     logger.info(f"Tool called: list_tables with doc_id: {doc_id}")
     
@@ -352,7 +352,7 @@ async def list_tables(doc_id: str, ctx) -> Dict[str, Any]:
         if not client:
             return {
                 "success": False,
-                "message": "Client Grist non configuré",
+                "message": "Grist-client niet geconfigureerd",
                 "tables": []
             }
         
@@ -374,29 +374,29 @@ async def list_tables(doc_id: str, ctx) -> Dict[str, Any]:
 
 async def list_columns(doc_id: str, table_id: str, ctx) -> Dict[str, Any]:
     """
-    Liste toutes les colonnes dans une table Grist.
+    Geeft een lijst met alle kolommen in een Grist-tabel.
     
-    Prérequis:
-        - list_tables: Pour obtenir un table_id valide
+    Vereisten:
+        - list_tables: Om een geldige table_id te verkrijgen
         
-    Flux de travail typique:
-        1. list_tables(doc_id) → obtenir table_id
-        2. list_columns(doc_id, table_id) → explorer la structure
-        3. list_records(doc_id, table_id) → obtenir les gegevens
+    Typische werkstroom:
+        1. list_tables(doc_id) → table_id ophalen
+        2. list_columns(doc_id, table_id) → structuur verkennen
+        3. list_records(doc_id, table_id) → gegevens ophalen
     
-    Voir aussi:
-        - create_column: Pour ajouter une nouvelle colonne
-        - modify_column: Pour modifier une colonne existante
+    Zie ook:
+        - create_column: Voor het toevoegen van een nieuwe kolom
+        - modify_column: Voor het wijzigen van een bestaande kolom
     
     Args:
-        doc_id: L'ID du document
-        table_id: L'ID van de table
+        doc_id: De ID van het document
+        table_id: De ID van de tabel
         
-    Returns:
-        Dict avec:
-            - success (bool): Indique si l'opération a réussi
-            - message (str): Message de succès ou d'fout
-            - columns (List): Liste des colonnes
+    Retourneert:
+        Dict met:
+            - success (bool): Geeft aan of de bewerking is geslaagd
+            - message (str): Bericht van succes of fout
+            - columns (List): Lijst met kolommen
     """
     logger.info(f"Tool called: list_columns with doc_id: {doc_id}, table_id: {table_id}")
     
@@ -405,7 +405,7 @@ async def list_columns(doc_id: str, table_id: str, ctx) -> Dict[str, Any]:
         if not client:
             return {
                 "success": False,
-                "message": "Client Grist non configuré",
+                "message": "Grist-client niet geconfigureerd",
                 "columns": []
             }
         
@@ -433,32 +433,32 @@ async def list_records(
     ctx=None
 ) -> Dict[str, Any]:
     """
-    Liste les enregistrements dans une table Grist avec tri et limitation optionnels.
+    Geeft een lijst met records in een Grist-tabel met optionele sortering en beperking.
     
-    Prérequis:
-        - list_tables: Pour obtenir un table_id valide
+    Vereisten:
+        - list_tables: Om een geldige table_id te verkrijgen
         
-    Flux de travail typique:
-        1. list_tables(doc_id) → obtenir table_id
-        2. list_columns(doc_id, table_id) → comprendre la structure
-        3. list_records(doc_id, table_id, sort="nom", limit=10) → obtenir les gegevens
+    Typische werkstroom:
+        1. list_tables(doc_id) → table_id ophalen
+        2. list_columns(doc_id, table_id) → structuur begrijpen
+        3. list_records(doc_id, table_id, sort="naam", limit=10) → gegevens ophalen
     
-    Voir aussi:
-        - filter_sql_query: Alternative avec filtrage avancé
-        - add_grist_records: Pour ajouter des enregistrements
+    Zie ook:
+        - filter_sql_query: Alternatief met geavanceerd filteren
+        - add_grist_records: Voor het toevoegen van records
     
     Args:
-        doc_id: L'ID du document Grist
-        table_id: L'ID van de table
-        sort: Colonne de tri (optionnel, format: "colonne" ou "colonne:asc/desc")
-        limit: Nombre maximum d'enregistrements à geeft terugner (optionnel)
+        doc_id: De ID van het Grist-document
+        table_id: De ID van de tabel
+        sort: Sorteerkolom (optioneel, formaat: "kolom" of "kolom:asc/desc")
+        limit: Maximum aantal records om terug te geven (optioneel)
         
-    Returns:
-        Dict avec:
-            - success (bool): Indique si l'opération a réussi
-            - message (str): Message de succès ou d'fout
-            - records (List): Liste des enregistrements
-            - record_count (int): Nombre total d'enregistrements geeft terugnés
+    Retourneert:
+        Dict met:
+            - success (bool): Geeft aan of de bewerking is geslaagd
+            - message (str): Bericht van succes of fout
+            - records (List): Lijst met records
+            - record_count (int): Totaal aantal teruggegeven records
     """
     logger.info(f"Tool called: list_records with doc_id: {doc_id}, table_id: {table_id}")
     
@@ -467,7 +467,7 @@ async def list_records(
         if not client:
             return {
                 "success": False,
-                "message": "Client Grist non configuré",
+                "message": "Grist-client niet geconfigureerd",
                 "records": [],
                 "record_count": 0
             }
@@ -495,27 +495,27 @@ async def list_records(
 
 async def get_table_schema(doc_id: str, table_id: str, ctx) -> Dict[str, Any]:
     """
-    Obtient le schéma détaillé d'une table Grist.
+    Haalt het gedetailleerde schema van een Grist-tabel op.
     
-    Prérequis:
-        - list_tables: Pour obtenir un table_id valide
+    Vereisten:
+        - list_tables: Om een geldige table_id te verkrijgen
         
-    Flux de travail typique:
-        1. list_tables(doc_id) → obtenir table_id
-        2. get_table_schema(doc_id, table_id) → obtenir la structure détaillée
+    Typische werkstroom:
+        1. list_tables(doc_id) → table_id ophalen
+        2. get_table_schema(doc_id, table_id) → gedetailleerde structuur ophalen
     
-    Voir aussi:
-        - list_columns: Pour une liste plus simple des colonnes
+    Zie ook:
+        - list_columns: Voor een eenvoudigere lijst met kolommen
     
     Args:
-        doc_id: L'ID du document
-        table_id: L'ID van de table
+        doc_id: De ID van het document
+        table_id: De ID van de tabel
         
-    Returns:
-        Dict avec:
-            - success (bool): Indique si l'opération a réussi
-            - message (str): Message de succès ou d'fout
-            - schema (Dict): Schéma détaillé van de table au format frictionless
+    Retourneert:
+        Dict met:
+            - success (bool): Geeft aan of de bewerking is geslaagd
+            - message (str): Bericht van succes of fout
+            - schema (Dict): Gedetailleerd schema van de tabel in frictionless-formaat
     """
     logger.info(f"Tool called: get_table_schema with doc_id: {doc_id}, table_id: {table_id}")
     
@@ -524,7 +524,7 @@ async def get_table_schema(doc_id: str, table_id: str, ctx) -> Dict[str, Any]:
         if not client:
             return {
                 "success": False,
-                "message": "Client Grist non configuré"
+                "message": "Grist-client niet geconfigureerd"
             }
         
         schema = await client.download_table_schema(doc_id, table_id)

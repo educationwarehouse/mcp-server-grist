@@ -1,7 +1,7 @@
 """
-Tests de conformité MCP.
+MCP-conformiteitstests.
 
-Ce module vérifie que les outils MCP sont conformes aux standards MCP.
+Deze module verifieert dat de MCP-tools voldoen aan MCP-standaarden.
 """
 
 import pytest
@@ -14,73 +14,73 @@ from mcp_server_grist.tools.queries import filter_sql_query, execute_sql_query
 
 @pytest.mark.asyncio
 async def test_navigation_tool_response_format(mock_grist_client, mock_ctx):
-    """Vérifie que les outils de navigation geeft terugnent le format de réponse MCP correct."""
-    # Configuration du mock
+    """Verifieert dat de navigatietools het juiste MCP-antwoordformat retourneren."""
+    # Mockconfiguratie
     mock_grist_client.list_orgs.return_value = []
     
-    # Patch la fonction get_client pour geeft terugner notre mock
+    # Patch de get_client functie om onze mock terug te geven
     with patch("mcp_server_grist.tools.navigation.get_client", return_value=mock_grist_client):
         result = await list_organizations(mock_ctx)
     
-    # Vérifications du format de réponse MCP
-    assert isinstance(result, dict), "La réponse doit être un dictionnaire"
-    assert "success" in result, "La réponse doit contenir un champ 'success'"
-    assert isinstance(result["success"], bool), "Le champ 'success' doit être un booléen"
-    assert "message" in result, "La réponse doit contenir un champ 'message'"
-    assert isinstance(result["message"], str), "Le champ 'message' doit être une chaîne"
+    # Verificatie van het MCP-antwoordformat
+    assert isinstance(result, dict), "Het antwoord moet een woordenboek zijn"
+    assert "success" in result, "Het antwoord moet een veld 'success' bevatten"
+    assert isinstance(result["success"], bool), "Het veld 'success' moet een boolean zijn"
+    assert "message" in result, "Het antwoord moet een veld 'message' bevatten"
+    assert isinstance(result["message"], str), "Het veld 'message' moet een tekenreeks zijn"
 
 
 @pytest.mark.asyncio
 async def test_records_tool_response_format(mock_grist_client, mock_ctx):
-    """Vérifie que les outils de gestion des enregistrements geeft terugnent le format de réponse MCP correct."""
-    # Configuration du mock
+    """Verifieert dat de recordbeheertools het juiste MCP-antwoordformat retourneren."""
+    # Mockconfiguratie
     mock_grist_client.add_records.return_value = [1]
     
-    # Patch la fonction get_client pour geeft terugner notre mock
+    # Patch de get_client functie om onze mock terug te geven
     with patch("mcp_server_grist.tools.records.get_client", return_value=mock_grist_client):
         result = await add_grist_records("doc1", "table1", [{"name": "Test"}], mock_ctx)
     
-    # Vérifications du format de réponse MCP
-    assert isinstance(result, dict), "La réponse doit être un dictionnaire"
-    assert "success" in result, "La réponse doit contenir un champ 'success'"
-    assert isinstance(result["success"], bool), "Le champ 'success' doit être un booléen"
-    assert "message" in result, "La réponse doit contenir un champ 'message'"
-    assert isinstance(result["message"], str), "Le champ 'message' doit être une chaîne"
-    assert "record_ids" in result, "La réponse doit contenir un champ 'record_ids'"
+    # Verificatie van het MCP-antwoordformat
+    assert isinstance(result, dict), "Het antwoord moet een woordenboek zijn"
+    assert "success" in result, "Het antwoord moet een veld 'success' bevatten"
+    assert isinstance(result["success"], bool), "Het veld 'success' moet een boolean zijn"
+    assert "message" in result, "Het antwoord moet een veld 'message' bevatten"
+    assert isinstance(result["message"], str), "Het veld 'message' moet een tekenreeks zijn"
+    assert "record_ids" in result, "Het antwoord moet een veld 'record_ids' bevatten"
 
 
 @pytest.mark.asyncio
 async def test_error_response_format(mock_grist_client, mock_ctx):
-    """Vérifie que les fouts sont formatées correctement selon MCP."""
-    # Configuration du mock pour lever une uitzondering
+    """Verifieert dat fouten correct zijn geformatteerd volgens MCP."""
+    # Mockconfiguratie om een uitzondering op te werpen
     mock_grist_client.list_orgs.side_effect = ValueError("API Error")
     
-    # Patch la fonction get_client pour geeft terugner notre mock
+    # Patch de get_client functie om onze mock terug te geven
     with patch("mcp_server_grist.tools.navigation.get_client", return_value=mock_grist_client):
         result = await list_organizations(mock_ctx)
     
-    # Vérifications du format d'fout MCP
-    assert isinstance(result, dict), "La réponse d'fout doit être un dictionnaire"
-    assert "success" in result, "La réponse d'fout doit contenir un champ 'success'"
-    assert result["success"] is False, "Le champ 'success' doit être False en cas d'fout"
-    assert "message" in result, "La réponse d'fout doit contenir un champ 'message'"
-    assert isinstance(result["message"], str), "Le champ 'message' doit être une chaîne"
-    assert "Error" in result["message"], "Le message doit contenir des informations sur l'fout"
+    # Verificatie van het MCP-foutformat
+    assert isinstance(result, dict), "Het foutantwoord moet een woordenboek zijn"
+    assert "success" in result, "Het foutantwoord moet een veld 'success' bevatten"
+    assert result["success"] is False, "Het veld 'success' moet False zijn in geval van een fout"
+    assert "message" in result, "Het foutantwoord moet een veld 'message' bevatten"
+    assert isinstance(result["message"], str), "Het veld 'message' moet een tekenreeks zijn"
+    assert "Error" in result["message"], "Het bericht moet informatie over de fout bevatten"
 
 
 @pytest.mark.asyncio
 async def test_add_records_response_format(mock_grist_client, mock_ctx):
-    """Vérifie spécifiquement que add_grist_records geeft terugne un dictionnaire et non une liste."""
-    # Configuration du mock
+    """Verifieert specifiek dat add_grist_records een woordenboek en geen lijst retourneert."""
+    # Mockconfiguratie
     mock_grist_client.add_records.return_value = [1, 2, 3]
     
-    # Patch la fonction get_client pour geeft terugner notre mock
+    # Patch de get_client functie om onze mock terug te geven
     with patch("mcp_server_grist.tools.records.get_client", return_value=mock_grist_client):
         result = await add_grist_records("doc1", "table1", [{"name": "Test"}], mock_ctx)
     
-    # Vérifications spécifiques pour add_grist_records
-    assert isinstance(result, dict), "add_grist_records doit geeft terugner un dictionnaire"
-    assert "success" in result, "La réponse doit contenir un champ 'success'"
-    assert "message" in result, "La réponse doit contenir un champ 'message'"
-    assert "record_ids" in result, "La réponse doit contenir un champ 'record_ids'"
-    assert isinstance(result["record_ids"], list), "record_ids doit être une liste"
+    # Specifieke verificaties voor add_grist_records
+    assert isinstance(result, dict), "add_grist_records moet een woordenboek retourneren"
+    assert "success" in result, "Het antwoord moet een veld 'success' bevatten"
+    assert "message" in result, "Het antwoord moet een veld 'message' bevatten"
+    assert "record_ids" in result, "Het antwoord moet een veld 'record_ids' bevatten"
+    assert isinstance(result["record_ids"], list), "record_ids moet een lijst zijn"

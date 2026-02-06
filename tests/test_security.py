@@ -1,21 +1,21 @@
 """
-Tests de sécurité pour le MCP Server Grist.
+Veiligheidstests voor de MCP Server Grist.
 """
 import os
 import unittest
 from unittest.mock import patch, MagicMock
 import sys
 
-# Ajouter le répertoire parent au chemin pour importer les modules
+# Voeg de bovenliggende directory toe aan het pad om modules te importeren
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import grist_mcp_server
 
 class TestSecurity(unittest.TestCase):
-    """Tests de sécurité pour le MCP Server Grist."""
+    """Veiligheidstests voor de MCP Server Grist."""
 
     def test_mask_api_key(self):
-        """Teste la fonction de masquage des clés API."""
+        """Test de API-sleutelmaskeringsfunctie."""
         # Test avec une clé API longue
         long_key = "abcdefghijklmnopqrstuvwxyz123456"
         masked_long = grist_mcp_server.mask_api_key(long_key)
@@ -33,7 +33,7 @@ class TestSecurity(unittest.TestCase):
 
     @patch('grist_mcp_server.GristClient')
     async def test_sql_injection_prevention(self, mock_client):
-        """Teste la prévention des injections SQL."""
+        """Test de SQL-injectiepreventie."""
         # Simuler le contexte et le client
         ctx = MagicMock()
         client = MagicMock()
@@ -79,7 +79,7 @@ class TestSecurity(unittest.TestCase):
 
     @patch('grist_mcp_server.GristClient')
     async def test_authentication_required(self, mock_client):
-        """Teste que l'authentification est requise pour toutes les opérations."""
+        """Test of authenticatie vereist is voor alle bewerkingen."""
         # Simuler le contexte sans client configuré (pas de clé API)
         ctx = MagicMock()
         ctx.get_value.return_value = None

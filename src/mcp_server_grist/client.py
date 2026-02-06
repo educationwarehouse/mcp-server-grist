@@ -1,9 +1,9 @@
 """
-Client voor de API Grist.
+Client voor de Grist API.
 
-Deze module biedt een client-klasse om mee te werken met de API Grist,
-facilitant les opérations CRUD sur les organisations, espaces de travail,
-documents, tables, colonnes et enregistrements.
+Deze module biedt een client-klasse om mee te werken met de Grist API,
+faciliterend CRUD-bewerkingen op organisaties, werkruimten,
+documenten, tabellen, kolommen en records.
 """
 
 import json
@@ -17,17 +17,17 @@ from dotenv import load_dotenv
 from .models import GristColumn, GristDocument, GristOrg, GristRecord, GristTable, GristWorkspace
 from .version import __version__
 
-# Configurer le logger
+# Configureer de logger
 logger = logging.getLogger("grist_mcp_server")
 
 def mask_api_key(api_key: str) -> str:
-    """Masquer la clé API voor de logs."""
+    """Maskeer de API-sleutel voor de logs."""
     if len(api_key) > 10:
         return f"{api_key[:5]}...{api_key[-5:]}"
     return "[SET]"
 
 class GristClient:
-    """Client voor de API Grist."""
+    """Client voor de Grist API."""
     
     def __init__(self, api_key: str, api_url: str):
         self.api_key = api_key
@@ -45,7 +45,7 @@ class GristClient:
                       endpoint: str, 
                       json_data: Optional[Dict[str, Any]] = None,
                       params: Optional[Dict[str, Any]] = None) -> Any:
-        """Voert een verzoek uit naar de API Grist."""
+        """Voert een verzoek uit naar de Grist API."""
         # Fix URL construction: ensure endpoint starts with / and base URL doesn't end with /
         if not endpoint.startswith('/'):
             endpoint = '/' + endpoint
@@ -94,10 +94,10 @@ class GristClient:
             logger.error(f"Failed URL: {url}")
             raise ValueError(f"Unexpected error: {str(e)}")
     
-    # --- Organisation Methods ---
+    # --- Organisatie methoden ---
     
     async def list_orgs(self) -> List[GristOrg]:
-        """Liste toutes les organisations accessibles."""
+        """Lijst alle toegankelijke organisaties."""
         logger.debug("Listing organizations")
         data = await self._request("GET", "/orgs")
         
@@ -108,24 +108,24 @@ class GristClient:
         return [GristOrg(**org) for org in data]
     
     async def describe_org(self, org_id: Union[int, str]) -> Dict[str, Any]:
-        """Obtient les détails d'une organisation spécifique."""
+        """Haalt details op van een specifieke organisatie."""
         logger.debug(f"Describing organization {org_id}")
         return await self._request("GET", f"/orgs/{org_id}")
     
     async def modify_org(self, org_id: Union[int, str], org_data: Dict[str, Any]) -> None:
-        """Modifie une organisation."""
+        """Wijzigt een organisatie."""
         logger.debug(f"Modifying organization {org_id}")
         await self._request("PATCH", f"/orgs/{org_id}", json_data=org_data)
     
     async def delete_org(self, org_id: Union[int, str]) -> None:
-        """Supprime une organisation."""
+        """Verwijdert een organisatie."""
         logger.debug(f"Deleting organization {org_id}")
         await self._request("DELETE", f"/orgs/{org_id}")
     
-    # --- Workspace Methods ---
+    # --- Werkruimte methoden ---
     
     async def list_workspaces(self, org_id: Union[int, str]) -> List[GristWorkspace]:
-        """Liste tous les espaces de travail d'une organisation."""
+        """Lijst alle werkruimten van een organisatie."""
         logger.debug(f"Listing workspaces for org {org_id}")
         data = await self._request("GET", f"/orgs/{org_id}/workspaces")
         
@@ -137,30 +137,30 @@ class GristClient:
         return [GristWorkspace(**workspace) for workspace in data]
     
     async def describe_workspace(self, workspace_id: int) -> Dict[str, Any]:
-        """Obtient les détails d'un espace de travail spécifique."""
+        """Haalt details op van een specifieke werkruimte."""
         logger.debug(f"Describing workspace {workspace_id}")
         return await self._request("GET", f"/workspaces/{workspace_id}")
     
     async def create_workspace(self, org_id: Union[int, str], workspace_data: Dict[str, Any]) -> int:
-        """Crée un nouvel espace de travail dans une organisation."""
+        """Maakt een nieuwe werkruimte in een organisatie."""
         logger.debug(f"Creating workspace in organization {org_id}")
         result = await self._request("POST", f"/orgs/{org_id}/workspaces", json_data=workspace_data)
         return result
     
     async def modify_workspace(self, workspace_id: int, workspace_data: Dict[str, Any]) -> None:
-        """Modifie un espace de travail."""
+        """Wijzigt een werkruimte."""
         logger.debug(f"Modifying workspace {workspace_id}")
         await self._request("PATCH", f"/workspaces/{workspace_id}", json_data=workspace_data)
     
     async def delete_workspace(self, workspace_id: int) -> None:
-        """Supprime un espace de travail."""
+        """Verwijdert een werkruimte."""
         logger.debug(f"Deleting workspace {workspace_id}")
         await self._request("DELETE", f"/workspaces/{workspace_id}")
     
-    # --- Document Methods ---
+    # --- Document methoden ---
     
     async def list_documents(self, workspace_id: int) -> List[GristDocument]:
-        """Liste tous les documents d'un espace de travail."""
+        """Lijst alle documenten van een werkruimte."""
         logger.debug(f"Listing documents for workspace {workspace_id}")
         data = await self._request("GET", f"/workspaces/{workspace_id}")
 
@@ -173,72 +173,72 @@ class GristClient:
         return [GristDocument(**doc) for doc in docs]
     
     async def describe_doc(self, doc_id: str) -> Dict[str, Any]:
-        """Obtient les détails d'un document spécifique."""
+        """Haalt details op van een specifiek document."""
         logger.debug(f"Describing document {doc_id}")
         return await self._request("GET", f"/docs/{doc_id}")
     
     async def create_doc(self, workspace_id: int, doc_data: Dict[str, Any]) -> str:
-        """Crée un nouveau document dans un espace de travail."""
+        """Maakt een nieuw document in een werkruimte."""
         logger.debug(f"Creating document in workspace {workspace_id}")
         result = await self._request("POST", f"/workspaces/{workspace_id}/docs", json_data=doc_data)
         return result
     
     async def modify_doc(self, doc_id: str, doc_data: Dict[str, Any]) -> None:
-        """Modifie un document."""
+        """Wijzigt een document."""
         logger.debug(f"Modifying document {doc_id}")
         await self._request("PATCH", f"/docs/{doc_id}", json_data=doc_data)
     
     async def delete_doc(self, doc_id: str) -> None:
-        """Supprime un document."""
+        """Verwijdert een document."""
         logger.debug(f"Deleting document {doc_id}")
         await self._request("DELETE", f"/docs/{doc_id}")
     
     async def move_doc(self, doc_id: str, target_workspace_id: int) -> None:
-        """Déplace un document vers un autre espace de travail."""
+        """Verplaatst een document naar een andere werkruimte."""
         logger.debug(f"Moving document {doc_id} to workspace {target_workspace_id}")
         await self._request("PATCH", f"/docs/{doc_id}/move", json_data={"workspace": target_workspace_id})
 
-    # --- Table Methods ---
+    # --- Tabel methoden ---
     
     async def list_tables(self, doc_id: str) -> List[GristTable]:
-        """Liste toutes les tables d'un document."""
+        """Lijst alle tabellen van een document."""
         logger.debug(f"Listing tables for document {doc_id}")
         data = await self._request("GET", f"/docs/{doc_id}/tables")
         return [GristTable(**table) for table in data.get("tables", [])]
     
     async def create_tables(self, doc_id: str, tables_data: Dict[str, Any]) -> List[Dict[str, Any]]:
-        """Crée de nouvelles tables dans un document."""
+        """Maakt nieuwe tabellen in een document."""
         logger.debug(f"Creating tables in document {doc_id}")
         result = await self._request("POST", f"/docs/{doc_id}/tables", json_data=tables_data)
         return result.get("tables", [])
     
     async def modify_tables(self, doc_id: str, tables_data: Dict[str, Any]) -> None:
-        """Modifie des tables dans un document."""
+        """Wijzigt tabellen in een document."""
         logger.debug(f"Modifying tables in document {doc_id}")
         await self._request("PATCH", f"/docs/{doc_id}/tables", json_data=tables_data)
 
-    # --- Column Methods ---
+    # --- Kolom methoden ---
     
     async def list_columns(self, doc_id: str, table_id: str) -> List[GristColumn]:
-        """Liste toutes les colonnes d'une table."""
+        """Lijst alle kolommen van een tabel."""
         logger.debug(f"Listing columns for table {table_id} in document {doc_id}")
         data = await self._request("GET", f"/docs/{doc_id}/tables/{table_id}/columns")
         return [GristColumn(**column) for column in data.get("columns", [])]
     
     async def create_columns(self, doc_id: str, table_id: str, columns_data: Dict[str, Any]) -> List[Dict[str, Any]]:
-        """Crée de nouvelles colonnes dans une table."""
+        """Maakt nieuwe kolommen in een tabel."""
         logger.debug(f"Creating columns in table {table_id} of document {doc_id}")
         result = await self._request("POST", f"/docs/{doc_id}/tables/{table_id}/columns", json_data=columns_data)
         return result.get("columns", [])
     
     async def modify_columns(self, doc_id: str, table_id: str, columns_data: Dict[str, Any]) -> None:
-        """Modifie des colonnes dans une table."""
+        """Wijzigt kolommen in een tabel."""
         logger.debug(f"Modifying columns in table {table_id} of document {doc_id}")
         await self._request("PATCH", f"/docs/{doc_id}/tables/{table_id}/columns", json_data=columns_data)
     
     async def replace_columns(self, doc_id: str, table_id: str, columns_data: Dict[str, Any], 
                             noadd: bool = False, noupdate: bool = False, replaceall: bool = False) -> None:
-        """Remplace des colonnes dans une table."""
+        """Vervangt kolommen in een tabel."""
         params = {}
         if noadd:
             params["noadd"] = "true"
@@ -252,16 +252,16 @@ class GristClient:
                           json_data=columns_data, params=params)
     
     async def delete_column(self, doc_id: str, table_id: str, col_id: str) -> None:
-        """Supprime une colonne d'une table."""
+        """Verwijdert een kolom uit een tabel."""
         logger.debug(f"Deleting column {col_id} from table {table_id} in document {doc_id}")
         await self._request("DELETE", f"/docs/{doc_id}/tables/{table_id}/columns/{col_id}")
 
-    # --- Record Methods ---
+    # --- Record methoden ---
     
     async def list_records(self, doc_id: str, table_id: str, 
                         sort: Optional[str] = None,
                         limit: Optional[int] = None) -> List[GristRecord]:
-        """Liste les enregistrements d'une table avec tri et limite optionnels."""
+        """Lijst records van een tabel met optionele sortering en limiet."""
         params = {}
         if sort:
             params["sort"] = sort
@@ -278,7 +278,7 @@ class GristClient:
     
     async def add_records(self, doc_id: str, table_id: str, 
                         records: List[Dict[str, Any]]) -> List[int]:
-        """Ajoute des enregistrements à une table."""
+        """Voegt records toe aan een tabel."""
         # Verify input data format
         if all("fields" in record for record in records):
             # Data is already in the expected API format
@@ -300,7 +300,7 @@ class GristClient:
     
     async def update_records(self, doc_id: str, table_id: str, 
                           records: List[Dict[str, Any]]) -> List[int]:
-        """Met à jour des enregistrements dans une table."""
+        """Werkt records bij in een tabel."""
         # Verify input data format
         if all(isinstance(record, dict) and "id" in record and "fields" in record for record in records):
             # Data is already in the expected API format
@@ -343,53 +343,53 @@ class GristClient:
             return [record["id"] for record in formatted_records["records"]]
     
     async def delete_records(self, doc_id: str, table_id: str, record_ids: List[int]) -> None:
-        """Supprime des enregistrements d'une table."""
+        """Verwijdert records uit een tabel."""
         logger.debug(f"Deleting records with IDs {record_ids} from table {table_id} in document {doc_id}")
         
-        # De API Grist verwacht een array van ID's direct
+        # De Grist API verwacht een array van ID's direct
         await self._request(
             "POST",
             f"/docs/{doc_id}/tables/{table_id}/data/delete",
-            json_data=record_ids  # Envoi direct van de liste d'IDs
+            json_data=record_ids
         )
         logger.debug(f"Successfully deleted {len(record_ids)} records")
 
-    # --- Access Management Methods ---
+    # --- Toegangsbeheer methoden ---
     
     async def list_org_access(self, org_id: Union[int, str]) -> Dict[str, Any]:
-        """Liste les utilisateurs ayant accès à une organisation."""
+        """Lijst gebruikers met toegang tot een organisatie."""
         logger.debug(f"Listing access for organization {org_id}")
         return await self._request("GET", f"/orgs/{org_id}/access")
     
     async def modify_org_access(self, org_id: Union[int, str], access_delta: Dict[str, Any]) -> None:
-        """Modifie l'accès à une organisation."""
+        """Wijzigt de toegang tot een organisatie."""
         logger.debug(f"Modifying access for organization {org_id}")
         await self._request("PATCH", f"/orgs/{org_id}/access", json_data={"delta": access_delta})
     
     async def list_workspace_access(self, workspace_id: int) -> Dict[str, Any]:
-        """Liste les utilisateurs ayant accès à un espace de travail."""
+        """Lijst gebruikers met toegang tot een werkruimte."""
         logger.debug(f"Listing access for workspace {workspace_id}")
         return await self._request("GET", f"/workspaces/{workspace_id}/access")
     
     async def modify_workspace_access(self, workspace_id: int, access_delta: Dict[str, Any]) -> None:
-        """Modifie l'accès à un espace de travail."""
+        """Wijzigt de toegang tot een werkruimte."""
         logger.debug(f"Modifying access for workspace {workspace_id}")
         await self._request("PATCH", f"/workspaces/{workspace_id}/access", json_data={"delta": access_delta})
     
     async def list_doc_access(self, doc_id: str) -> Dict[str, Any]:
-        """Liste les utilisateurs ayant accès à un document."""
+        """Lijst gebruikers met toegang tot een document."""
         logger.debug(f"Listing access for document {doc_id}")
         return await self._request("GET", f"/docs/{doc_id}/access")
     
     async def modify_doc_access(self, doc_id: str, access_delta: Dict[str, Any]) -> None:
-        """Modifie l'accès à un document."""
+        """Wijzigt de toegang tot een document."""
         logger.debug(f"Modifying access for document {doc_id}")
         await self._request("PATCH", f"/docs/{doc_id}/access", json_data={"delta": access_delta})
 
-    # --- Download and Export Methods ---
+    # --- Download en export methoden ---
     
     async def download_doc(self, doc_id: str, nohistory: bool = False, template: bool = False) -> bytes:
-        """Télécharge un document au format SQLite."""
+        """Downloadt een document in SQLite-indeling."""
         params = {}
         if nohistory:
             params["nohistory"] = "true"
@@ -408,12 +408,12 @@ class GristClient:
             return response.content
     
     async def download_doc_xlsx(self, doc_id: str, header: str = "label") -> bytes:
-        """Télécharge un document au format Excel."""
+        """Downloadt een document in Excel-indeling."""
         params = {"header": header}
         
         logger.debug(f"Downloading document {doc_id} as Excel")
         try:
-            async with httpx.AsyncClient(timeout=120.0) as client:  # Augmenter timeout
+            async with httpx.AsyncClient(timeout=120.0) as client:
                 response = await client.request(
                     method="GET",
                     url=f"{self.api_url.rstrip('/')}/docs/{doc_id}/download/xlsx",
@@ -439,7 +439,7 @@ class GristClient:
             raise ValueError(f"Excel download failed: {str(e)}")
     
     async def download_doc_csv(self, doc_id: str, table_id: str, header: str = "label") -> str:
-        """Télécharge une table au format CSV."""
+        """Downloadt een tabel in CSV-indeling."""
         params = {"tableId": table_id, "header": header}
         
         logger.debug(f"Downloading table {table_id} from document {doc_id} as CSV")
@@ -454,28 +454,28 @@ class GristClient:
             return response.text
     
     async def download_table_schema(self, doc_id: str, table_id: str, header: str = "label") -> Dict[str, Any]:
-        """Télécharge le schéma d'une table."""
+        """Downloadt het schema van een tabel."""
         params = {"tableId": table_id, "header": header}
         
         logger.debug(f"Downloading schema for table {table_id} from document {doc_id}")
         return await self._request("GET", f"/docs/{doc_id}/download/table-schema", params=params)
 
-    # --- Document Management Methods ---
+    # --- Document beheermethoden ---
     
     async def force_reload_doc(self, doc_id: str) -> None:
-        """Force le rechargement d'un document."""
+        """Forceert het herladen van een document."""
         logger.debug(f"Force reloading document {doc_id}")
         await self._request("POST", f"/docs/{doc_id}/force-reload")
     
     async def delete_doc_history(self, doc_id: str, keep: int) -> None:
-        """Supprime l'historique d'un document, ne conservant que les dernières actions."""
+        """Verwijdert de geschiedenis van een document, waarbij alleen de laatste acties behouden blijven."""
         logger.debug(f"Deleting history for document {doc_id}, keeping {keep} actions")
         await self._request("POST", f"/docs/{doc_id}/states/remove", json_data={"keep": keep})
 
-    # --- Attachment Methods ---
+    # --- Bijlagen methoden ---
     
     async def list_attachments(self, doc_id: str, sort: Optional[str] = None, limit: Optional[int] = None) -> List[Dict[str, Any]]:
-        """Liste toutes les pièces jointes d'un document."""
+        """Lijst alle bijlagen van een document."""
         params = {}
         if sort:
             params["sort"] = sort
@@ -487,12 +487,12 @@ class GristClient:
         return data.get("records", [])
     
     async def get_attachment_metadata(self, doc_id: str, attachment_id: int) -> Dict[str, Any]:
-        """Obtient les métagegevens d'une pièce jointe spécifique."""
+        """Haalt de metadata op van een specifieke bijlage."""
         logger.debug(f"Getting metadata for attachment {attachment_id} in document {doc_id}")
         return await self._request("GET", f"/docs/{doc_id}/attachments/{attachment_id}")
     
     async def download_attachment(self, doc_id: str, attachment_id: int) -> bytes:
-        """Télécharge le contenu d'une pièce jointe."""
+        """Downloadt de inhoud van een bijlage."""
         logger.debug(f"Downloading attachment {attachment_id} from document {doc_id}")
         async with httpx.AsyncClient(timeout=60.0) as client:
             response = await client.request(
@@ -504,7 +504,7 @@ class GristClient:
             return response.content
     
     async def upload_attachments(self, doc_id: str, files: List[tuple]) -> List[int]:
-        """Téléverse des pièces jointes dans un document."""
+        """Uploadt bijlagen naar een document."""
         logger.debug(f"Uploading {len(files)} attachments to document {doc_id}")
         
         # Prepare multipart form data
@@ -516,47 +516,47 @@ class GristClient:
             response = await client.request(
                 method="POST",
                 url=f"{self.api_url.rstrip('/')}/docs/{doc_id}/attachments",
-                headers={k: v for k, v in self.headers.items() if k != "Content-Type"},  # Remove Content-Type for multipart
+                headers={k: v for k, v in self.headers.items() if k != "Content-Type"},
                 files=files_data
             )
             response.raise_for_status()
             data = response.json()
             return data
 
-    # --- Webhook Methods ---
+    # --- Webhook methoden ---
     
     async def list_webhooks(self, doc_id: str) -> List[Dict[str, Any]]:
-        """Liste tous les webhooks d'un document."""
+        """Lijst alle webhooks van een document."""
         logger.debug(f"Listing webhooks for document {doc_id}")
         data = await self._request("GET", f"/docs/{doc_id}/webhooks")
         return data.get("webhooks", [])
     
     async def create_webhooks(self, doc_id: str, webhooks: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-        """Crée de nouveaux webhooks pour un document."""
+        """Maakt nieuwe webhooks voor een document."""
         logger.debug(f"Creating {len(webhooks)} webhooks for document {doc_id}")
         webhook_data = {"webhooks": [{"fields": webhook} for webhook in webhooks]}
         data = await self._request("POST", f"/docs/{doc_id}/webhooks", json_data=webhook_data)
         return data.get("webhooks", [])
     
     async def modify_webhook(self, doc_id: str, webhook_id: str, webhook_data: Dict[str, Any]) -> None:
-        """Modifie un webhook."""
+        """Wijzigt een webhook."""
         logger.debug(f"Modifying webhook {webhook_id} for document {doc_id}")
         await self._request("PATCH", f"/docs/{doc_id}/webhooks/{webhook_id}", json_data=webhook_data)
     
     async def delete_webhook(self, doc_id: str, webhook_id: str) -> Dict[str, Any]:
-        """Supprime un webhook."""
+        """Verwijdert een webhook."""
         logger.debug(f"Deleting webhook {webhook_id} for document {doc_id}")
         return await self._request("DELETE", f"/docs/{doc_id}/webhooks/{webhook_id}")
     
     async def clear_webhook_queue(self, doc_id: str) -> None:
-        """Vivan de file d'attente des webhooks pour un document."""
+        """Wist de webhook-wachtrij voor een document."""
         logger.debug(f"Clearing webhook queue for document {doc_id}")
         await self._request("DELETE", f"/docs/{doc_id}/webhooks/queue")
 
-    # --- Helper Methods for Validation and Error Enhancement ---
+    # --- Hulpmethoden voor validatie en foutvergroting ---
     
     async def validate_table_exists(self, doc_id: str, table_id: str) -> Dict[str, Any]:
-        """Valide si une table existe et geeft terugne des informations utiles si ce n'est pas le cas."""
+        """Valideert of een tabel bestaat en geeft nuttige informatie terug als dit niet het geval is."""
         try:
             tables = await self.list_tables(doc_id)
             table_ids = [table.id for table in tables]
@@ -576,7 +576,7 @@ class GristClient:
             return {"exists": False, "error": f"Could not validate table: {str(e)}"}
     
     async def validate_columns_exist(self, doc_id: str, table_id: str, column_names: List[str]) -> Dict[str, Any]:
-        """Valide si des colonnes existent et geeft terugne des informations utiles si ce n'est pas le cas."""
+        """Valideert of kolommen bestaan en geeft nuttige informatie terug als dit niet het geval is."""
         try:
             columns = await self.list_columns(doc_id, table_id)
             available_columns = [col.id for col in columns]
@@ -620,7 +620,7 @@ class GristClient:
             return {"valid": False, "error": f"Could not validate columns: {str(e)}"}
     
     async def get_formula_column_map(self, doc_id: str, table_id: str) -> Dict[str, Any]:
-        """Obtient un mappage pour la construction de formules avec des références de colonnes appropriées."""
+        """Haalt een toewijzing op voor het bouwen van formules met geschikte kolomverwijzingen."""
         try:
             columns = await self.list_columns(doc_id, table_id)
             
@@ -636,7 +636,7 @@ class GristClient:
                 col_id = col.id
                 col_label = col.fields.get('label', col_id)
                 
-                # Mappings de base
+                # Mappings de basis
                 formula_map["columns"].append({
                     "id": col_id,
                     "label": col_label,
@@ -648,7 +648,7 @@ class GristClient:
                 formula_map["label_to_id"][col_label] = col_id
                 formula_map["formula_references"][col_label] = f"${col_id}"
                 
-                # Variantes de casse pour détection d'fouts
+                # Casusva rianten voor foutdetectie
                 formula_map["case_variants"][col_id.lower()] = col_id
                 formula_map["case_variants"][col_label.lower()] = col_id
             
@@ -657,7 +657,7 @@ class GristClient:
             return {"error": f"Could not generate formula map: {str(e)}"}
     
     async def validate_formula_syntax(self, doc_id: str, table_id: str, formula: str) -> Dict[str, Any]:
-        """Valivan de syntaxe d'une formule et suggère des corrections."""
+        """Valideert de syntaxis van een formule en stelt correcties voor."""
         try:
             formula_map = await self.get_formula_column_map(doc_id, table_id)
             if "error" in formula_map:
@@ -665,7 +665,7 @@ class GristClient:
             
             import re
             
-            # Extraire les références de colonnes dans la formule
+            # Extraheer kolomverwijzingen in de formule
             column_refs = re.findall(r'\$([A-Za-z_][A-Za-z0-9_]*)', formula)
             
             issues = []
@@ -673,9 +673,9 @@ class GristClient:
             corrected_formula = formula
             
             for ref in column_refs:
-                # Vérifier si la référence existe exactement
+                # Controleer of de verwijzing exact bestaat
                 if ref not in formula_map["id_to_label"]:
-                    # Chercher des variantes de casse
+                    # Zoek naar casusva rianten
                     ref_lower = ref.lower()
                     if ref_lower in formula_map["case_variants"]:
                         correct_ref = formula_map["case_variants"][ref_lower]
@@ -687,7 +687,7 @@ class GristClient:
                         })
                         corrected_formula = corrected_formula.replace(f"${ref}", f"${correct_ref}")
                     else:
-                        # Chercher des correspondances approximatives
+                        # Zoek naar benaderde overeenkomsten
                         import difflib
                         available_ids = list(formula_map["id_to_label"].keys())
                         closest = difflib.get_close_matches(ref, available_ids, n=1, cutoff=0.6)
@@ -714,18 +714,18 @@ class GristClient:
 
 def get_client(ctx=None) -> GristClient:
     """
-    Obtient un client Grist configuré.
+    Haalt een geconfigureerde Grist-client op.
     
     Args:
-        ctx: Contexte MCP optionnel.
+        ctx: Optionele MCP-context.
         
     Returns:
-        Une instance configurée de GristClient.
+        Een geconfigureerd GristClient exemplaar.
         
     Raises:
-        ValueError: Si la variable d'environnement GRIST_API_KEY n'est pas définie.
+        ValueError: Indien de omgevingsvariabele GRIST_API_KEY niet is ingesteld.
     """
-    # Charger les variables d'environnement
+    # Laad omgevingsvariabelen
     load_dotenv()
     
     api_key = os.environ.get("GRIST_API_KEY", "")
@@ -734,7 +734,7 @@ def get_client(ctx=None) -> GristClient:
     if not api_key:
         raise ValueError("GRIST_API_KEY environment variable is not set")
     
-    # Ensure the URL is properly formatted
+    # Zorg ervoor dat de URL correct is geformatteerd
     if not api_url.startswith("http"):
         api_url = "https://" + api_url
     
